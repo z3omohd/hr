@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام متابعة الموارد البشرية | وكالة التخطيط</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f4c5c;
+            --primary-light: #1b6b80;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --grid-border: #cbd5e1;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+            --remote: #2563eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 1rem;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .role-switcher {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.25);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .role-switcher label {
+            font-size: 0.85rem;
+            color: #f8fafc;
+        }
+
+        .role-switcher select {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 1rem auto;
+            padding: 0 1.2rem;
+            flex: 1;
+        }
+
+        .role-banner {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #bae6fd;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 0.85rem 1.1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border-right: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card.present { border-right-color: var(--success); }
+        .stat-card.remote { border-right-color: var(--remote); }
+        .stat-card.leave { border-right-color: var(--warning); }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text);
+            direction: ltr;
+        }
+
+        .toolbar {
+            background: var(--card);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--grid-border);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            flex: 1;
+        }
+
+        .filters input, .filters select {
+            padding: 0.45rem 0.75rem;
+            border: 1px solid var(--grid-border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            min-width: 165px;
+        }
+
+        .filters input:focus, .filters select:focus {
+            border-color: var(--primary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.45rem 0.9rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-success { background: #107c41; color: white; }
+        .btn-success:hover { background: #0c5e31; }
+        .btn-outline { background: #f8fafc; border: 1px solid var(--grid-border); color: var(--text); }
+        .btn-outline:hover { background: #e2e8f0; }
+
+        .excel-container {
+            background: var(--card);
+            border: 1px solid var(--grid-border);
+            border-radius: 6px;
+            overflow-y: auto;
+            overflow-x: auto;
+            max-height: 62vh;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        table.excel-grid {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            table-layout: auto;
+        }
+
+        table.excel-grid thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #e2e8f0;
+            color: #1e293b;
+            font-weight: 800;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #94a3b8;
+            white-space: nowrap;
+            text-align: center;
+            box-shadow: 0 1px 0 #94a3b8;
+        }
+
+        table.excel-grid tbody td {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--grid-border);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        table.excel-grid tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        table.excel-grid tbody tr:hover {
+            background-color: #e0f2fe;
+        }
+
+        .col-index { width: 50px; text-align: center; background-color: #f1f5f9; font-weight: 700; color: var(--muted); direction: ltr; }
+        .col-name { text-align: right; font-weight: 700; }
+        .col-dept { text-align: right; color: #1e293b; }
+        .col-subdept { text-align: right; color: var(--muted); }
+        .col-status { text-align: center; width: 150px; }
+        .col-actions { text-align: center; width: 170px; }
+
+        .status-pills {
+            display: inline-flex;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 2px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .status-btn {
+            border: none;
+            background: transparent;
+            padding: 2px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            opacity: 0.45;
+            transition: all 0.15s;
+        }
+
+        .status-btn:hover { opacity: 0.85; background: #e2e8f0; }
+        .status-btn.active {
+            opacity: 1;
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+            transform: scale(1.05);
+        }
+
+        .status-view-icon {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: inline-block;
+            cursor: default;
+        }
+
+        .action-btns button {
+            background: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .info-btn { color: #0369a1; border-color: #bae6fd; background: #f0f9ff; }
+        .info-btn:hover { background: #e0f2fe; border-color: #7dd3fc; }
+        .edit-btn { color: var(--primary); }
+        .edit-btn:hover { background: #bae6fd; }
+        .del-btn { color: var(--danger); }
+        .del-btn:hover { background: #fecaca; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 660px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--grid-border);
+        }
+
+        /* ترويسة الطباعة داخل البطاقة (تظهر عند الطباعة / PDF فقط) */
+        .print-only-header {
+            display: none;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .print-only-footer {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            color: #475569;
+            justify-content: space-between;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .detail-val {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .form-group { margin-bottom: 0.5rem; }
+        .form-group label { display: block; margin-bottom: 0.25rem; font-weight: 700; font-size: 0.85rem; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.45rem;
+            border: 1px solid var(--grid-border);
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            margin-top: 1.2rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--grid-border);
+        }
+
+        /* =========================================================
+           تذييل وتوقيع طراز شاشة الدوس السوداء (MS-DOS Footer)
+           ========================================================= */
+        .dos-footer {
+            background-color: #000000;
+            color: #c0c0c0;
+            border-top: 2px solid #555555;
+            padding: 0.55rem 1.2rem;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            box-shadow: inset 0 1px 0 #222222;
+        }
+
+        .dos-prompt-ltr {
+            direction: ltr;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82rem;
+            color: #33ff33;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dos-signature-ar {
+            font-family: 'Tajawal', 'Consolas', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 3px 8px;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .dos-signature-ar:hover {
+            border-color: #33ff33;
+            background-color: #0a1f0a;
+            color: #33ff33;
+        }
+
+        .dos-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: #33ff33;
+            animation: dosBlink 1s step-end infinite;
+        }
+
+        @keyframes dosBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .dos-modal-box {
+            background-color: #000000;
+            color: #c0c0c0;
+            border: 2px solid #a8a8a8;
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.75);
+            width: 100%;
+            max-width: 540px;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .dos-title-bar {
+            background-color: #000080;
+            color: #ffffff;
+            padding: 0.35rem 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            direction: ltr;
+        }
+
+        .dos-close-btn {
+            background: #c0c0c0;
+            color: #000000;
+            border: 1px solid #ffffff;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            padding: 2px 8px;
+            cursor: pointer;
+        }
+
+        .dos-close-btn:hover {
+            background: #ffffff;
+        }
+
+        .dos-screen-body {
+            padding: 1.1rem;
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .dos-line-green { color: #33ff33; direction: ltr; font-family: 'Consolas', monospace; }
+        .dos-line-amber { color: #ffb000; }
+        .dos-line-white { color: #ffffff; }
+
+        /* =========================================================
+           تنسيقات الطباعة والتصدير لـ PDF لبطاقة الموظف
+           ========================================================= */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #detailModal, #detailModal * {
+                visibility: visible;
+            }
+            #detailModal {
+                position: fixed;
+                inset: 0;
+                background: #ffffff !important;
+                padding: 0;
+                display: block !important;
+            }
+            #detailModal .modal-content {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 1.5rem !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-header,
+            .print-only-footer {
+                display: flex !important;
+            }
+            .detail-item {
+                background: #ffffff !important;
+                border: 1px solid #94a3b8 !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-badge">وكالة التخطيط</div>
+        <div>
+            <h1 style="font-size: 1.15rem;">نظام متابعة الموارد البشرية والحالة اليومية</h1>
+        </div>
+    </div>
+
+    <div class="role-switcher">
+        <label for="roleSelect">وضع المراجعة / الدخول:</label>
+        <select id="roleSelect" onchange="changeRole()">
+            <option value="manager">المدير العام (عرض وتقارير واستيراد)</option>
+            <option value="الإدارة العامة للتخطيط">ضابط اتصال: الإدارة العامة للتخطيط</option>
+            <option value="مكتب الوكيل">ضابط اتصال: مكتب الوكيل</option>
+            <option value="الإدارة العامة لقياس الأداء">ضابط اتصال: الإدارة العامة لقياس الأداء</option>
+            <option value="إدارة التخطيط المدرسي">ضابط اتصال: إدارة التخطيط المدرسي</option>
+        </select>
+    </div>
+</header>
+
+<div class="container">
+    <div class="role-banner">
+        <span id="roleMessage">أنت تتصفح النظام بصلاحية: المدير العام (للعرض والتصدير واستيراد بيانات Excel)</span>
+        <span id="lastUpdate" style="direction: ltr; font-size: 0.85rem;"></span>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" onclick="quickFilterStatus('all')">
+            <span class="stat-title">العدد</span>
+            <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-card present" onclick="quickFilterStatus('present')">
+            <span class="stat-title">🟢 متواجد</span>
+            <span class="stat-value" id="statPresent">0</span>
+        </div>
+        <div class="stat-card remote" onclick="quickFilterStatus('remote')">
+            <span class="stat-title">🏠 عمل عن بعد</span>
+            <span class="stat-value" id="statRemote">0</span>
+        </div>
+        <div class="stat-card leave" onclick="quickFilterStatus('leave')">
+            <span class="stat-title">🌴 مجاز</span>
+            <span class="stat-value" id="statLeave">0</span>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="بحث بالاسم، الهوية، البريد، الجوال..." oninput="renderTable()">
+            <select id="deptFilter" onchange="onMainDeptFilterChange()">
+                <option value="all">جميع الإدارات الرئيسية (4)</option>
+                <option value="الإدارة العامة للتخطيط">الإدارة العامة للتخطيط</option>
+                <option value="مكتب الوكيل">مكتب الوكيل</option>
+                <option value="الإدارة العامة لقياس الأداء">الإدارة العامة لقياس الأداء</option>
+                <option value="إدارة التخطيط المدرسي">إدارة التخطيط المدرسي</option>
+            </select>
+            <select id="subDeptFilter" onchange="renderTable()">
+                <option value="all">جميع الأقسام / الوحدات</option>
+            </select>
+            <select id="statusFilter" onchange="renderTable()">
+                <option value="all">جميع الحالات اليومية</option>
+                <option value="present">🟢 متواجد</option>
+                <option value="remote">🏠 عمل عن بعد</option>
+                <option value="leave">🌴 مجاز</option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="addBtn" onclick="openFormModal()" style="display: none;">+ إضافة موظف</button>
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelImport(event)">
+            <button class="btn btn-outline" id="importExcelBtn" onclick="document.getElementById('excelFileInput').click()">📥 استيراد بيانات Excel</button>
+            <button class="btn btn-success" onclick="exportToExcel()">تصدير Excel</button>
+            <button class="btn btn-outline" id="resetBtn" onclick="resetOriginalData()">إعادة ضبط (144 سجل)</button>
+        </div>
+    </div>
+
+    <div class="excel-container">
+        <table class="excel-grid">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th class="col-name" style="text-align: center;">الاسم</th>
+                    <th class="col-dept" style="text-align: center;">الإدارة الرئيسية</th>
+                    <th class="col-subdept" style="text-align: center;">الإدارة / القسم</th>
+                    <th class="col-status">الحالة اليومية</th>
+                    <th class="col-actions">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- شريط التوقيع السفلي على طراز شاشة الدوس السوداء -->
+<footer class="dos-footer">
+    <div class="dos-signature-ar" onclick="openDosAboutModal()" title="انقر للتواصل أو رفع ملحوظة / بلاغ">
+        <span>[ تطوير الدعم التقني في وكالة التخطيط — اضغط للملحوظات والبلاغات ]</span>
+        <span class="dos-cursor"></span>
+    </div>
+    <div class="dos-prompt-ltr">
+        <span>C:\MOE\PLANNING&gt; VER 2.0 --STATUS=READY</span>
+    </div>
+</footer>
+
+<!-- نافذة بطاقة التوقيع والبلاغات بطراز الدوس -->
+<div class="modal" id="dosAboutModal">
+    <div class="dos-modal-box">
+        <div class="dos-title-bar">
+            <span>C:\MOE\PLANNING\SUPPORT.EXE</span>
+            <button class="dos-close-btn" onclick="closeDosAboutModal()">X</button>
+        </div>
+        <div class="dos-screen-body">
+            <div class="dos-line-green">Microsoft(R) MS-DOS(R) Planning Agency Support Shell</div>
+            <div class="dos-line-green">====================================================</div>
+            <div class="dos-line-white" style="font-size: 0.98rem; font-weight: 700; margin-top: 6px;">
+                &gt; تطوير الدعم التقني في وكالة التخطيط
+            </div>
+            <div class="dos-line-amber" style="font-size: 0.84rem; margin-bottom: 10px;">
+                &gt; للتواصل المباشر أو تزويدنا بالملحوظات التقنية ومقترحات التطوير:
+            </div>
+
+            <!-- بيانات التواصل المباشر (عرض فقط) -->
+            <div style="background: #0d0d0d; border: 1px dashed #33ff33; padding: 8px 10px; margin-bottom: 12px; font-size: 0.85rem;">
+                <div style="margin-bottom: 4px;">
+                    <span>رقم الجوال: <strong id="supPhoneDisplay" style="color:#ffb000; direction:ltr; font-family:Consolas; font-size:0.95rem;">0530498832</strong></span>
+                </div>
+                <div>
+                    <span>البريد الوزاري: <strong id="supEmailDisplay" style="color:#33ff33; direction:ltr; font-family:Consolas;">minzi8194@moe.gov.sa</strong></span>
+                </div>
+            </div>
+
+            <!-- نموذج إرسال بلاغ تقني أو مقترح تطوير -->
+            <form onsubmit="sendSupportTicket(event)" style="border-top: 1px solid #444; padding-top: 10px;">
+                <div style="margin-bottom: 8px;">
+                    <label style="display:block; color:#33ff33; font-size:0.82rem; margin-bottom:3px;">&gt; تصنيف الملحوظة / البلاغ:</label>
+                    <select id="ticketType" style="width:100%; background:#111; color:#fff; border:1px solid #33ff33; padding:5px; font-family:'Tajawal', sans-serif;">
+                        <option value="ملحوظة أو مقترح تطوير للنظام">ملحوظة أو مقترح تطوير للنظام</option>
+                        <option value="مشكلة تقنية أو طلب صلاحية">مشكلة تقنية أو طلب صلاحية</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="display:block; color:#33ff33; font-size:0.82rem; margin-bottom:3px;">&gt; نص الملحوظة أو البلاغ:</label>
+                    <textarea id="ticketMessage" rows="3" required placeholder="اكتب تفاصيل الملحوظة التقنية هنا..." style="width:100%; background:#111; color:#fff; border:1px solid #33ff33; padding:6px; font-family:'Tajawal', sans-serif; resize:vertical;"></textarea>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <button type="submit" class="dos-close-btn" style="background:#33ff33; color:#000; padding: 5px 14px; font-family:'Tajawal', sans-serif;">
+                        [ إرسال عبر Outlook ]
+                    </button>
+                    <button type="button" class="dos-close-btn" style="padding: 5px 12px;" onclick="closeDosAboutModal()">[ إغلاق ]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة بطاقة بيانات الموظف (قابلة للطباعة والتصدير لـ PDF) -->
+<div class="modal" id="detailModal">
+    <div class="modal-content">
+        <div class="print-only-header">
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">نظام متابعة الموارد البشرية والحالة اليومية</div>
+            </div>
+            <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
+        </div>
+
+        <div class="modal-header">
+            <h3 id="detailNameTitle">بطاقة بيانات الموظف</h3>
+            <button class="no-print" onclick="closeDetailModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">&times;</button>
+        </div>
+
+        <div class="detail-grid" id="detailBody"></div>
+
+        <div class="print-only-footer">
+            <span>مستخرج آلياً من نظام متابعة الموارد البشرية — وكالة التخطيط</span>
+            <span>تطوير الدعم التقني في وكالة التخطيط</span>
+        </div>
+
+        <div class="modal-footer no-print">
+            <button type="button" class="btn btn-success" onclick="printEmployeeCard()">🖨️ طباعة / حفظ PDF</button>
+            <button type="button" class="btn btn-primary" onclick="closeDetailModal()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة إضافة / تعديل موظف -->
+<div class="modal" id="formModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="formModalTitle">إضافة موظف جديد</h3>
+            <button onclick="closeFormModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">&times;</button>
+        </div>
+        <form id="employeeForm" onsubmit="saveEmployee(event)">
+            <input type="hidden" id="empId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>الاسم الكامل *</label>
+                    <input type="text" id="empName" required>
+                </div>
+                <div class="form-group">
+                    <label>الهوية الوطنية *</label>
+                    <input type="text" id="empNid" required dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>الإدارة الرئيسية *</label>
+                    <select id="empMainDept" required>
+                        <option value="الإدارة العامة للتخطيط">الإدارة العامة للتخطيط</option>
+                        <option value="مكتب الوكيل">مكتب الوكيل</option>
+                        <option value="الإدارة العامة لقياس الأداء">الإدارة العامة لقياس الأداء</option>
+                        <option value="إدارة التخطيط المدرسي">إدارة التخطيط المدرسي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الإدارة / القسم</label>
+                    <input type="text" id="empSubDept">
+                </div>
+                <div class="form-group">
+                    <label>الإيميل *</label>
+                    <input type="email" id="empEmail" required dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>التحويلة</label>
+                    <input type="text" id="empExt" dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>الجوال</label>
+                    <input type="text" id="empPhone" dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>الكادر الوظيفي</label>
+                    <input type="text" id="empCadre">
+                </div>
+                <div class="form-group">
+                    <label>المرتبة</label>
+                    <input type="text" id="empRank">
+                </div>
+                <div class="form-group">
+                    <label>مسمى الوظيفة</label>
+                    <input type="text" id="empJobTitle">
+                </div>
+                <div class="form-group">
+                    <label>المؤهل</label>
+                    <input type="text" id="empQual">
+                </div>
+                <div class="form-group">
+                    <label>التخصص</label>
+                    <input type="text" id="empMajor">
+                </div>
+                <div class="form-group">
+                    <label>اسم الجامعة</label>
+                    <input type="text" id="empUni">
+                </div>
+                <div class="form-group">
+                    <label>المدير المباشر</label>
+                    <input type="text" id="empMgrName">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeFormModal()">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // بيانات التواصل المعتمدة للدعم التقني
+    const SUPPORT_PHONE = "0530498832";
+    const SUPPORT_EMAIL = "minzi8194@moe.gov.sa";
+
+    // 1. التوزيع الفعلي المدقق للـ 144 موظفاً (39 + 39 + 34 + 32)
+    const departmentsConfig = {
+        "الإدارة العامة للتخطيط": ["إدارة التخطيط الاستراتيجي", "إدارة السياسات والبرامج", "وحدة الدراسات التخطيطية"],
+        "مكتب الوكيل": ["السكرتارية التنفيذية", "وحدة المتابعة والتنسيق", "فريق الدعم الإداري والتقني"],
+        "الإدارة العامة لقياس الأداء": ["إدارة مؤشرات الأداء", "إدارة تقييم المبادرات", "وحدة الجودة والتميز"],
+        "إدارة التخطيط المدرسي": ["قسم الخارطة المدرسية", "قسم الاحتياج والنمو", "وحدة البيانات الجغرافية"]
+    };
+
+    const exactDistribution = [
+        ...Array(39).fill("الإدارة العامة للتخطيط"),
+        ...Array(39).fill("مكتب الوكيل"),
+        ...Array(34).fill("الإدارة العامة لقياس الأداء"),
+        ...Array(32).fill("إدارة التخطيط المدرسي")
+    ];
+
+    const firstNames = ["محمد", "عبدالله", "أحمد", "خالد", "فهد", "سعد", "سلطان", "عبدالعزيز", "تركي", "بندر", "سلمان", "ناصر", "طارق", "ماجد", "وليد", "عمر", "إبراهيم", "يوسف", "سارة", "نورة", "ريم", "مها", "أمل", "هند", "لمى", "شهد", "دانة", "غادة", "عبير", "منيرة"];
+    const middleNames = ["بن سعد", "بن محمد", "بن عبدالله", "بن فهد", "بن خالد", "بن عبدالعزيز", "بن صالح", "بن إبراهيم", "بن ناصر", "بن سليمان", "بنت محمد", "بنت عبدالله", "بنت فهد", "بنت خالد", "بنت عبدالعزيز"];
+    const lastNames = ["العتيبي", "القحطاني", "الشمري", "الدوسري", "الحربي", "المطيري", "الزهراني", "الغامدي", "العنزي", "الشهري", "السبيعي", "المالكي", "الرشيدي", "الحازمي", "البلوي", "الجهني", "الشهراني", "الأسمري"];
+    const cadres = ["سلم الموظفين العام", "لائحة الوظائف التعليمية", "بند الأجور / عقود", "برنامج الكفاءات"];
+    const ranks = ["السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة", "معلم ممارس", "أخصائي"];
+    const jobTitles = ["أخصائي تخطيط", "محلل بيانات", "باحث تخطيط", "أخصائي قياس أداء", "منسق إداري", "مستشار تخطيط", "مهندس نظم", "أخصائي تقارير"];
+    const quals = ["بكالوريوس", "ماجستير", "دبلوم عالي"];
+    const majors = ["إدارة عامة", "تخطيط حضري", "نظم معلومات", "إحصاء", "هندسة صناعية", "إدارة أعمال", "علوم حاسب", "اقتصاد"];
+    const unis = ["جامعة الملك سعود", "جامعة الإمام محمد بن سعود", "جامعة الملك عبدالعزيز", "جامعة الملك فهد", "جامعة الأميرة نورة"];
+    const statuses = ["present", "present", "present", "present", "remote", "leave"];
+
+    function generate144Employees() {
+        const list = [];
+        for (let i = 1; i <= 144; i++) {
+            const mainDept = exactDistribution[i - 1];
+            const subDepts = departmentsConfig[mainDept];
+            const subDept = subDepts[i % subDepts.length];
+            const isFemale = (i % 4 === 0);
+            const fName = isFemale ? firstNames[18 + (i % 12)] : firstNames[i % 18];
+            const mName = isFemale ? middleNames[10 + (i % 5)] : middleNames[i % 10];
+            const lName = lastNames[i % lastNames.length];
+            const fullName = `${fName} ${mName} ${lName}`;
+            const nid = "10" + String(24500000 + i * 137).padStart(8, '0');
+            const emailPrefix = `emp${String(i).padStart(3, '0')}`;
+
+            list.push({
+                id: i,
+                nid: nid,
+                name: fullName,
+                mainDept: mainDept,
+                subDept: subDept,
+                email: `${emailPrefix}@moe.gov.sa`,
+                ext: String(4100 + i),
+                phone: "05" + String(51000000 + i * 791).padStart(8, '0'),
+                cadre: cadres[i % cadres.length],
+                rank: ranks[i % ranks.length],
+                jobTitle: jobTitles[i % jobTitles.length],
+                qual: quals[i % quals.length],
+                major: majors[i % majors.length],
+                uni: unis[i % unis.length],
+                mgrName: `مدير ${subDept}`,
+                status: statuses[i % statuses.length]
+            });
+        }
+        return list;
+    }
+
+    const STORAGE_KEY = "planning_agency_workforce_144_v2";
+    let employees = [];
+    let currentRole = "manager";
+
+    function initSystem() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            employees = JSON.parse(saved);
+        } else {
+            employees = generate144Employees();
+            saveToStorage();
+        }
+        updateTimestamp();
+        populateSubDeptFilter();
+        renderTable();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        updateTimestamp();
+    }
+
+    function updateTimestamp() {
+        const now = new Date();
+        const formatted = now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, '0') + "-" +
+            String(now.getDate()).padStart(2, '0') + " " +
+            String(now.getHours()).padStart(2, '0') + ":" +
+            String(now.getMinutes()).padStart(2, '0');
+        document.getElementById("lastUpdate").textContent = "آخر تحديث: " + formatted;
+    }
+
+    function changeRole() {
+        currentRole = document.getElementById("roleSelect").value;
+        const roleMessage = document.getElementById("roleMessage");
+        const addBtn = document.getElementById("addBtn");
+        const importBtn = document.getElementById("importExcelBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const deptFilter = document.getElementById("deptFilter");
+
+        if (currentRole === "manager") {
+            roleMessage.textContent = "أنت تتصفح النظام بصلاحية: المدير العام (للعرض والتصدير واستيراد بيانات Excel)";
+            addBtn.style.display = "none";
+            importBtn.style.display = "inline-flex";
+            resetBtn.style.display = "inline-flex";
+            deptFilter.disabled = false;
+            deptFilter.value = "all";
+        } else {
+            roleMessage.textContent = `أنت تتصفح النظام بصلاحية ضابط اتصال: ${currentRole} (صلاحية التحديث والإضافة والحذف)`;
+            addBtn.style.display = "inline-flex";
+            importBtn.style.display = "none";
+            resetBtn.style.display = "none";
+            deptFilter.value = currentRole;
+            deptFilter.disabled = true;
+        }
+        populateSubDeptFilter();
+        renderTable();
+    }
+
+    function onMainDeptFilterChange() {
+        populateSubDeptFilter();
+        renderTable();
+    }
+
+    function populateSubDeptFilter() {
+        const selectedMain = document.getElementById("deptFilter").value;
+        const subSelect = document.getElementById("subDeptFilter");
+        const subSet = new Set();
+
+        employees.forEach(emp => {
+            if (selectedMain === "all" || emp.mainDept === selectedMain) {
+                if (emp.subDept) subSet.add(emp.subDept);
+            }
+        });
+
+        subSelect.innerHTML = '<option value="all">جميع الأقسام / الوحدات</option>';
+        Array.from(subSet).sort().forEach(sub => {
+            const opt = document.createElement("option");
+            opt.value = sub;
+            opt.textContent = sub;
+            subSelect.appendChild(opt);
+        });
+    }
+
+    function quickFilterStatus(statusVal) {
+        document.getElementById("statusFilter").value = statusVal;
+        renderTable();
+    }
+
+    function updateStats(scopedList) {
+        document.getElementById("statTotal").textContent = scopedList.length;
+        document.getElementById("statPresent").textContent = scopedList.filter(e => e.status === "present").length;
+        document.getElementById("statRemote").textContent = scopedList.filter(e => e.status === "remote").length;
+        document.getElementById("statLeave").textContent = scopedList.filter(e => e.status === "leave").length;
+    }
+
+    function renderTable() {
+        const search = document.getElementById("searchInput").value.trim().toLowerCase();
+        const deptFilter = document.getElementById("deptFilter").value;
+        const subDeptFilter = document.getElementById("subDeptFilter").value;
+        const statusFilter = document.getElementById("statusFilter").value;
+
+        const roleScoped = employees.filter(emp => {
+            if (currentRole !== "manager" && emp.mainDept !== currentRole) return false;
+            if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
+            return true;
+        });
+
+        updateStats(roleScoped);
+
+        const filtered = roleScoped.filter(emp => {
+            if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
+            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
+            if (search) {
+                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
+                if (!hay.includes(search)) return false;
+            }
+            return true;
+        });
+
+        const tbody = document.getElementById("employeeTableBody");
+        tbody.innerHTML = "";
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 1.5rem; color: var(--muted); font-weight:700;">لا توجد سجلات مطابقة لمعايير البحث والتصفية</td></tr>`;
+            return;
+        }
+
+        filtered.forEach((emp, idx) => {
+            const canEdit = (currentRole !== "manager" && emp.mainDept === currentRole);
+            const tr = document.createElement("tr");
+
+            let statusHtml = "";
+            if (canEdit) {
+                statusHtml = `
+                    <div class="status-pills">
+                        <button class="status-btn ${emp.status === 'present' ? 'active' : ''}" title="متواجد" onclick="updateStatus(${emp.id}, 'present')">🟢</button>
+                        <button class="status-btn ${emp.status === 'remote' ? 'active' : ''}" title="عمل عن بعد" onclick="updateStatus(${emp.id}, 'remote')">🏠</button>
+                        <button class="status-btn ${emp.status === 'leave' ? 'active' : ''}" title="مجاز" onclick="updateStatus(${emp.id}, 'leave')">🌴</button>
+                    </div>
+                `;
+            } else {
+                const iconMap = { present: "🟢 متواجد", remote: "🏠 عن بعد", leave: "🌴 مجاز" };
+                statusHtml = `<span class="status-view-icon">${iconMap[emp.status] || "🟢 متواجد"}</span>`;
+            }
+
+            let actionsHtml = `<button class="info-btn" title="عرض وطباعة بطاقة الموظف" onclick="openDetailModal(${emp.id})">بطاقة</button>`;
+            if (canEdit) {
+                actionsHtml += `
+                    <button class="edit-btn" title="تعديل" onclick="openFormModal(${emp.id})">تعديل</button>
+                    <button class="del-btn" title="حذف" onclick="deleteEmployee(${emp.id})">حذف</button>
+                `;
+            }
+
+            tr.innerHTML = `
+                <td class="col-index">${idx + 1}</td>
+                <td class="col-name">${emp.name}</td>
+                <td class="col-dept">${emp.mainDept}</td>
+                <td class="col-subdept">${emp.subDept || "-"}</td>
+                <td class="col-status">${statusHtml}</td>
+                <td class="col-actions action-btns">${actionsHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function updateStatus(id, newStatus) {
+        const emp = employees.find(e => e.id === id);
+        if (emp) {
+            emp.status = newStatus;
+            saveToStorage();
+            renderTable();
+        }
+    }
+
+    // استيراد بيانات Excel الفعلية للمراجعة
+    async function handleExcelImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            const arrayBuffer = await file.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type: "array" });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+            if (rawRows.length === 0) {
+                alert("الملف فارغ أو لا يحتوي على صفوف بيانات.");
+                return;
+            }
+
+            const reverseStatusMap = {
+                "متواجد": "present",
+                "عمل عن بعد": "remote",
+                "عن بعد": "remote",
+                "مجاز": "leave"
+            };
+
+            const parsedEmployees = rawRows.map((row, idx) => {
+                const rawStatus = String(row["الحالة اليومية"] || row["الحالة"] || "").trim();
+                return {
+                    id: idx + 1,
+                    nid: String(row["الهوية الوطنية"] || row["السجل المدني"] || "").trim(),
+                    name: String(row["الاسم"] || row["اسم الموظف"] || "").trim(),
+                    mainDept: String(row["الإدارة الرئيسية"] || "").trim(),
+                    subDept: String(row["الإدارة / القسم"] || row["القسم"] || "").trim(),
+                    email: String(row["البريد الإلكتروني"] || row["الإيميل"] || "").trim(),
+                    ext: String(row["التحويلة"] || "").trim(),
+                    phone: String(row["الجوال"] || row["رقم الجوال"] || "").trim(),
+                    cadre: String(row["الكادر الوظيفي"] || row["الكادر"] || "").trim(),
+                    rank: String(row["المرتبة"] || "").trim(),
+                    jobTitle: String(row["مسمى الوظيفة"] || row["المسمى الوظيفي"] || "").trim(),
+                    qual: String(row["المؤهل"] || "").trim(),
+                    major: String(row["التخصص"] || "").trim(),
+                    uni: String(row["الجامعة"] || row["اسم الجامعة"] || "").trim(),
+                    mgrName: String(row["المدير المباشر"] || "").trim(),
+                    status: reverseStatusMap[rawStatus] || "present"
+                };
+            }).filter(emp => emp.name && emp.mainDept);
+
+            const counts = {};
+            parsedEmployees.forEach(e => {
+                counts[e.mainDept] = (counts[e.mainDept] || 0) + 1;
+            });
+            const summaryText = Object.entries(counts)
+                .map(([dept, count]) => `- ${dept}: ${count} موظفاً`)
+                .join("\n");
+
+            if (confirm(`تمت قراءة ${parsedEmployees.length} سجل صالح بالتوزيع التالي:\n\n${summaryText}\n\nهل تريد اعتماد هذه البيانات في الجدول؟`)) {
+                employees = parsedEmployees;
+                saveToStorage();
+                populateSubDeptFilter();
+                renderTable();
+            }
+        } catch (err) {
+            alert("حدث خطأ أثناء قراءة ملف الإكسل: " + err.message);
+        } finally {
+            event.target.value = "";
+        }
+    }
+
+    function openDetailModal(id) {
+        const emp = employees.find(e => e.id === id);
+        if (!emp) return;
+
+        const now = new Date();
+        const printStamp = now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, '0') + "-" +
+            String(now.getDate()).padStart(2, '0') + " | " +
+            String(now.getHours()).padStart(2, '0') + ":" +
+            String(now.getMinutes()).padStart(2, '0');
+        document.getElementById("printDateStamp").textContent = "تاريخ الطباعة: " + printStamp;
+
+        const statusLabels = { present: "🟢 متواجد", remote: "🏠 عمل عن بعد", leave: "🌴 مجاز" };
+        document.getElementById("detailNameTitle").textContent = `بطاقة بيانات الموظف: ${emp.name}`;
+        document.getElementById("detailBody").innerHTML = `
+            <div class="detail-item"><span class="detail-label">الهوية الوطنية</span><span class="detail-val" dir="ltr">${emp.nid}</span></div>
+            <div class="detail-item"><span class="detail-label">الحالة اليومية</span><span class="detail-val">${statusLabels[emp.status]}</span></div>
+            <div class="detail-item"><span class="detail-label">الإدارة الرئيسية</span><span class="detail-val">${emp.mainDept}</span></div>
+            <div class="detail-item"><span class="detail-label">الإدارة / القسم</span><span class="detail-val">${emp.subDept || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">البريد الإلكتروني</span><span class="detail-val" dir="ltr">${emp.email}</span></div>
+            <div class="detail-item"><span class="detail-label">التحويلة / الجوال</span><span class="detail-val" dir="ltr">${emp.ext || "-"} | ${emp.phone || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">الكادر الوظيفي</span><span class="detail-val">${emp.cadre || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">المرتبة / الفئة</span><span class="detail-val">${emp.rank || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">مسمى الوظيفة</span><span class="detail-val">${emp.jobTitle || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">المؤهل والتخصص</span><span class="detail-val">${emp.qual || "-"} - ${emp.major || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">اسم الجامعة</span><span class="detail-val">${emp.uni || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">المدير المباشر</span><span class="detail-val">${emp.mgrName || "-"}</span></div>
+        `;
+        document.getElementById("detailModal").classList.add("active");
+    }
+
+    function printEmployeeCard() {
+        window.print();
+    }
+
+    function closeDetailModal() {
+        document.getElementById("detailModal").classList.remove("active");
+    }
+
+    function openFormModal(id = null) {
+        const form = document.getElementById("employeeForm");
+        form.reset();
+
+        if (id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            document.getElementById("formModalTitle").textContent = "تعديل بيانات الموظف";
+            document.getElementById("empId").value = emp.id;
+            document.getElementById("empName").value = emp.name;
+            document.getElementById("empNid").value = emp.nid;
+            document.getElementById("empMainDept").value = emp.mainDept;
+            document.getElementById("empSubDept").value = emp.subDept || "";
+            document.getElementById("empEmail").value = emp.email;
+            document.getElementById("empExt").value = emp.ext || "";
+            document.getElementById("empPhone").value = emp.phone || "";
+            document.getElementById("empCadre").value = emp.cadre || "";
+            document.getElementById("empRank").value = emp.rank || "";
+            document.getElementById("empJobTitle").value = emp.jobTitle || "";
+            document.getElementById("empQual").value = emp.qual || "";
+            document.getElementById("empMajor").value = emp.major || "";
+            document.getElementById("empUni").value = emp.uni || "";
+            document.getElementById("empMgrName").value = emp.mgrName || "";
+        } else {
+            document.getElementById("formModalTitle").textContent = "إضافة موظف جديد";
+            document.getElementById("empId").value = "";
+            if (currentRole !== "manager") {
+                document.getElementById("empMainDept").value = currentRole;
+            }
+        }
+
+        document.getElementById("empMainDept").disabled = (currentRole !== "manager");
+        document.getElementById("formModal").classList.add("active");
+    }
+
+    function closeFormModal() {
+        document.getElementById("formModal").classList.remove("active");
+    }
+
+    function saveEmployee(e) {
+        e.preventDefault();
+        const idVal = document.getElementById("empId").value;
+        const empData = {
+            name: document.getElementById("empName").value.trim(),
+            nid: document.getElementById("empNid").value.trim(),
+            mainDept: document.getElementById("empMainDept").value,
+            subDept: document.getElementById("empSubDept").value.trim(),
+            email: document.getElementById("empEmail").value.trim(),
+            ext: document.getElementById("empExt").value.trim(),
+            phone: document.getElementById("empPhone").value.trim(),
+            cadre: document.getElementById("empCadre").value.trim(),
+            rank: document.getElementById("empRank").value.trim(),
+            jobTitle: document.getElementById("empJobTitle").value.trim(),
+            qual: document.getElementById("empQual").value.trim(),
+            major: document.getElementById("empMajor").value.trim(),
+            uni: document.getElementById("empUni").value.trim(),
+            mgrName: document.getElementById("empMgrName").value.trim()
+        };
+
+        if (idVal) {
+            const index = employees.findIndex(item => item.id === Number(idVal));
+            if (index !== -1) {
+                employees[index] = { ...employees[index], ...empData };
+            }
+        } else {
+            const maxId = employees.reduce((max, item) => Math.max(max, item.id), 0);
+            employees.unshift({
+                id: maxId + 1,
+                ...empData,
+                status: "present"
+            });
+        }
+
+        saveToStorage();
+        populateSubDeptFilter();
+        renderTable();
+        closeFormModal();
+    }
+
+    function deleteEmployee(id) {
+        const emp = employees.find(e => e.id === id);
+        if (!emp) return;
+        if (confirm(`هل أنت متأكد من حذف سجل الموظف: ${emp.name}؟`)) {
+            employees = employees.filter(e => e.id !== id);
+            saveToStorage();
+            populateSubDeptFilter();
+            renderTable();
+        }
+    }
+
+    function exportToExcel() {
+        const deptFilter = document.getElementById("deptFilter").value;
+        const subDeptFilter = document.getElementById("subDeptFilter").value;
+        const statusFilter = document.getElementById("statusFilter").value;
+        const search = document.getElementById("searchInput").value.trim().toLowerCase();
+
+        const dataToExport = employees.filter(emp => {
+            if (currentRole !== "manager" && emp.mainDept !== currentRole) return false;
+            if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
+            if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
+            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
+            if (search) {
+                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
+                if (!hay.includes(search)) return false;
+            }
+            return true;
+        });
+
+        const statusMap = { present: "متواجد", remote: "عمل عن بعد", leave: "مجاز" };
+        const rows = dataToExport.map((emp, idx) => ({
+            "م": idx + 1,
+            "الهوية الوطنية": emp.nid,
+            "الاسم": emp.name,
+            "الإدارة الرئيسية": emp.mainDept,
+            "الإدارة / القسم": emp.subDept,
+            "البريد الإلكتروني": emp.email,
+            "التحويلة": emp.ext,
+            "الجوال": emp.phone,
+            "الكادر الوظيفي": emp.cadre,
+            "المرتبة": emp.rank,
+            "مسمى الوظيفة": emp.jobTitle,
+            "المؤهل": emp.qual,
+            "التخصص": emp.major,
+            "الجامعة": emp.uni,
+            "المدير المباشر": emp.mgrName,
+            "الحالة اليومية": statusMap[emp.status] || "متواجد"
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws["!dir"] = "rtl";
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "القوى العاملة");
+
+        const dateStr = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `بيان_الموارد_البشرية_وكالة_التخطيط_${dateStr}.xlsx`);
+    }
+
+    function resetOriginalData() {
+        if (confirm("هل تريد إعادة ضبط جميع السجلات الـ 144 إلى الحالة الافتراضية؟ سيتم مسح التعديلات المحلية.")) {
+            employees = generate144Employees();
+            saveToStorage();
+            populateSubDeptFilter();
+            renderTable();
+        }
+    }
+
+    // =========================================================================
+    // دوال نافذة الدعم التقني والبلاغات (SUPPORT.EXE)
+    // =========================================================================
+    function openDosAboutModal() {
+        document.getElementById("supPhoneDisplay").textContent = SUPPORT_PHONE;
+        document.getElementById("supEmailDisplay").textContent = SUPPORT_EMAIL;
+        document.getElementById("dosAboutModal").classList.add("active");
+    }
+
+    function closeDosAboutModal() {
+        document.getElementById("dosAboutModal").classList.remove("active");
+    }
+
+    function sendSupportTicket(e) {
+        e.preventDefault();
+        const type = document.getElementById("ticketType").value;
+        const msg = document.getElementById("ticketMessage").value.trim();
+        const roleLabel = document.getElementById("roleSelect").selectedOptions[0].text;
+
+        const subject = encodeURIComponent(`[نظام الموارد البشرية - وكالة التخطيط] ${type}`);
+        const body = encodeURIComponent(
+            `السلام عليكم ورحمة الله وبركاته،\n\n` +
+            `• التصنيف: ${type}\n` +
+            `• نطاق التصفح الحالي: ${roleLabel}\n` +
+            `• التفاصيل:\n${msg}\n\n` +
+            `-----------------------------------------\n` +
+            `الدعم التقني في وكالة التخطيط | ${SUPPORT_PHONE} | ${SUPPORT_EMAIL}`
+        );
+
+        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+        document.getElementById("ticketMessage").value = "";
+        closeDosAboutModal();
+    }
+
+    window.addEventListener("DOMContentLoaded", initSystem);
+</script>
+</body>
+</html>
