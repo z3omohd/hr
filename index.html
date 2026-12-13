@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR DPIA</title>
+    <meta name="theme-color" content="#0f4c5c">
+    <title>HR DPIA — نظام متابعة القوى العاملة</title>
+
+    <script>
+        if (window.location.hostname.includes("github.io")) {
+            window.location.replace("https://hr.dpia-it.workers.dev");
+        }
+    </script>
+
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <style>
@@ -127,6 +135,7 @@
             display: none;
             flex-direction: column;
             min-height: 100vh;
+            background-color: var(--bg);
         }
 
         header {
@@ -154,6 +163,38 @@
             font-weight: 800;
             font-size: 1rem;
             border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-app-mode {
+            background: rgba(255,255,255,0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s;
+        }
+
+        .btn-app-mode:hover {
+            background: rgba(255,255,255,0.28);
+        }
+
+        .btn-app-mode.active-fs {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #f59e0b;
         }
 
         .user-controls {
@@ -268,11 +309,26 @@
             gap: 6px;
         }
 
+        .stat-numbers {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
         .stat-value {
-            font-size: 1.65rem;
+            font-size: 1.6rem;
             font-weight: 800;
             color: var(--text);
             direction: ltr;
+            line-height: 1.1;
+        }
+
+        .stat-pct {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--muted);
+            direction: ltr;
+            margin-top: 2px;
         }
 
         .toolbar {
@@ -333,6 +389,8 @@
         .btn-primary:hover { background: var(--primary-light); }
         .btn-success { background: #107c41; color: white; }
         .btn-success:hover { background: #0c5e31; }
+        .btn-bulk { background: #0284c7; color: white; }
+        .btn-bulk:hover { background: #0369a1; }
         .btn-outline { background: #f8fafc; border: 1px solid var(--grid-border); color: var(--text); }
         .btn-outline:hover { background: #e2e8f0; }
 
@@ -683,21 +741,24 @@
     <div class="login-card">
         <div class="login-badge">وكالة التخطيط</div>
         <h2>تسجيل الدخول للنظام</h2>
-        <p>نظام الموارد البشرية (*)</p>
+        <p>نظام متابعة القوى العاملة والحالة اليومية</p>
         <div id="loginError" class="login-error"></div>
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="login-group">
-                <label for="loginEmail">البريد الإلكتروني المعتمد</label>
-                <input type="email" id="loginEmail" placeholder="name@moe.gov.sa" required>
+                <label for="loginEmail">اسم المستخدم أو البريد الإلكتروني</label>
+                <input type="text" id="loginEmail" placeholder="user1 أو name@moe.gov.sa" required autocomplete="username">
             </div>
             <div class="login-group">
                 <label for="loginPassword">كلمة المرور</label>
-                <input type="password" id="loginPassword" placeholder="••••••••" required>
+                <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
             </div>
             <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width: 100%; padding: 0.7rem; font-size: 0.95rem;">
                 دخول إلى النظام
             </button>
         </form>
+        <button type="button" onclick="downloadDesktopShortcut()" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem; border-color: var(--primary); color: var(--primary);">
+            📌 تنزيل أيقونة النظام لسطح المكتب
+        </button>
     </div>
 </div>
 
@@ -706,13 +767,21 @@
         <div class="brand">
             <div class="brand-badge">وكالة التخطيط</div>
             <div>
-                <h1 style="font-size: 1.15rem;">نظام الموارد البشرية</h1>
+                <h1 style="font-size: 1.15rem;">نظام متابعة القوى العاملة والحالة اليومية</h1>
             </div>
         </div>
 
-        <div class="user-controls">
-            <span class="user-email-badge" id="currentUserEmail">---</span>
-            <button class="btn-logout" onclick="handleLogout()">تسجيل خروج</button>
+        <div class="header-right">
+            <button type="button" id="fsModeBtn" class="btn-app-mode" onclick="toggleAppFullscreen()" title="تشغيل النظام في نافذة تطبيق كاملة بدون أشرطة المتصفح">
+                🖥️ وضع التطبيق
+            </button>
+            <button type="button" class="btn-app-mode" onclick="downloadDesktopShortcut()" title="تنزيل أيقونة اختصار لوضعها على سطح المكتب">
+                📌 أيقونة سطح المكتب
+            </button>
+            <div class="user-controls">
+                <span class="user-email-badge" id="currentUserEmail">---</span>
+                <button class="btn-logout" onclick="handleLogout()">تسجيل خروج</button>
+            </div>
         </div>
     </header>
 
@@ -720,27 +789,39 @@
         <div class="role-banner">
             <span id="roleMessage">جاري التحقق من الصلاحيات...</span>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <span class="sync-badge"><span class="sync-dot"></span> متصل </span>
+                <span class="sync-badge"><span class="sync-dot"></span> متصل</span>
                 <span id="lastUpdate" style="direction: ltr; font-size: 0.82rem;"></span>
             </div>
         </div>
 
         <div class="stats-grid">
             <div class="stat-card" onclick="quickFilterStatus('all')">
-                <span class="stat-title">العدد</span>
-                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-title">إجمالي القوى العاملة</span>
+                <div class="stat-numbers">
+                    <span class="stat-value" id="statTotal">0</span>
+                    <span class="stat-pct">100%</span>
+                </div>
             </div>
             <div class="stat-card present" onclick="quickFilterStatus('present')">
                 <span class="stat-title">🟢 متواجد</span>
-                <span class="stat-value" id="statPresent">0</span>
+                <div class="stat-numbers">
+                    <span class="stat-value" id="statPresent">0</span>
+                    <span class="stat-pct" id="pctPresent">0%</span>
+                </div>
             </div>
             <div class="stat-card remote" onclick="quickFilterStatus('remote')">
                 <span class="stat-title">🏠 عمل عن بعد</span>
-                <span class="stat-value" id="statRemote">0</span>
+                <div class="stat-numbers">
+                    <span class="stat-value" id="statRemote">0</span>
+                    <span class="stat-pct" id="pctRemote">0%</span>
+                </div>
             </div>
             <div class="stat-card leave" onclick="quickFilterStatus('leave')">
                 <span class="stat-title">🌴 مجاز</span>
-                <span class="stat-value" id="statLeave">0</span>
+                <div class="stat-numbers">
+                    <span class="stat-value" id="statLeave">0</span>
+                    <span class="stat-pct" id="pctLeave">0%</span>
+                </div>
             </div>
         </div>
 
@@ -766,9 +847,9 @@
             </div>
 
             <div class="actions">
+                <button class="btn btn-bulk" id="bulkPresentBtn" onclick="markAllPresent()" style="display: none;">🟢 تعيين الكل: متواجد</button>
                 <button class="btn btn-primary" id="addBtn" onclick="openFormModal()" style="display: none;">+ إضافة موظف</button>
-                <input type="file" id="excelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelImport(event)">
-                <button class="btn btn-outline" id="importExcelBtn" onclick="document.getElementById('excelFileInput').click()" style="display: none;">📥 استيراد بيانات Excel</button>
+                <button class="btn btn-outline" id="copySummaryBtn" onclick="copyDailySummary()">📋 نسخ ملخص اليوم</button>
                 <button class="btn btn-success" onclick="exportToExcel()">تصدير Excel</button>
             </div>
         </div>
@@ -798,7 +879,7 @@
             <span class="dos-cursor"></span>
         </div>
         <div class="dos-prompt-ltr">
-            <span>C:\MOE\PLANNING&gt; VER 2.1 --STATUS=CLOUD-READY</span>
+            <span>C:\MOE\PLANNING&gt; VER 2.4 --STANDALONE-MODE</span>
         </div>
     </footer>
 </div>
@@ -856,7 +937,7 @@
         <div class="print-only-header">
             <div>
                 <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
-                <div style="font-size: 0.85rem; color: var(--muted);">نظام الموارد البشرية</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">نظام متابعة القوى العاملة</div>
             </div>
             <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
         </div>
@@ -975,7 +1056,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-        getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
+        getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
         onSnapshot, query, where, writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -999,21 +1080,66 @@
     let currentUserProfile = null;
     let unsubscribeSnapshot = null;
 
+    // تشغيل وإغلاق وضع التطبيق الكامل (Fullscreen Standalone Mode)
+    window.toggleAppFullscreen = async function() {
+        try {
+            if (!document.fullscreenElement) {
+                await document.documentElement.requestFullscreen();
+            } else {
+                await document.exitFullscreen();
+            }
+        } catch (err) {
+            alert("اضغط مفتاح F11 من لوحة المفاتيح لتفعيل وضع التطبيق بملء الشاشة.");
+        }
+    };
+
+    document.addEventListener("fullscreenchange", () => {
+        const btn = document.getElementById("fsModeBtn");
+        if (!btn) return;
+        if (document.fullscreenElement) {
+            btn.textContent = "✖ خروج من وضع التطبيق";
+            btn.classList.add("active-fs");
+        } else {
+            btn.textContent = "🖥️ وضع التطبيق";
+            btn.classList.remove("active-fs");
+        }
+    });
+
+    // توليد وتنزيل أيقونة اختصار قياسية لسطح المكتب لا تتعارض مع قيود الدومين
+    window.downloadDesktopShortcut = function() {
+        const shortcutContent =
+            "[InternetShortcut]\r\n" +
+            "URL=https://hr.dpia-it.workers.dev\r\n" +
+            "IconIndex=0\r\n";
+        const blob = new Blob([shortcutContent], { type: "application/internet-shortcut" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "نظام القوى العاملة - وكالة التخطيط.url";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    };
+
     window.handleLogin = async function(e) {
         e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim();
+        let loginId = document.getElementById("loginEmail").value.trim().toLowerCase();
         const password = document.getElementById("loginPassword").value;
         const errBox = document.getElementById("loginError");
         const btn = document.getElementById("loginSubmitBtn");
+
+        if (!loginId.includes("@")) {
+            loginId = `${loginId}@hr.dpia`;
+        }
 
         errBox.style.display = "none";
         btn.disabled = true;
         btn.textContent = "جاري التحقق...";
 
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            await signInWithEmailAndPassword(auth, loginId, password);
         } catch (error) {
-            errBox.textContent = "تعذر تسجيل الدخول: تأكد من صحة البريد الإلكتروني وكلمة المرور.";
+            errBox.textContent = "تعذر تسجيل الدخول: تأكد من صحة اسم المستخدم وكلمة المرور.";
             errBox.style.display = "block";
             btn.disabled = false;
             btn.textContent = "دخول إلى النظام";
@@ -1054,7 +1180,11 @@
             }
 
             currentUserProfile = userSnap.data();
-            document.getElementById("currentUserEmail").textContent = user.email;
+            const displayIdentity = user.email.endsWith("@hr.dpia")
+                ? user.email.replace("@hr.dpia", "")
+                : user.email;
+            document.getElementById("currentUserEmail").textContent = displayIdentity;
+
             loginOverlay.style.display = "none";
             appWrapper.style.display = "flex";
 
@@ -1070,19 +1200,19 @@
     function configureUIByRole() {
         const roleMessage = document.getElementById("roleMessage");
         const addBtn = document.getElementById("addBtn");
-        const importBtn = document.getElementById("importExcelBtn");
+        const bulkPresentBtn = document.getElementById("bulkPresentBtn");
         const deptFilter = document.getElementById("deptFilter");
 
         if (currentUserProfile.role === "manager") {
             roleMessage.textContent = "الصلاحية: المدير العام (استعراض شامل وتقارير Excel)";
             addBtn.style.display = "none";
-            importBtn.style.display = "none";
+            bulkPresentBtn.style.display = "none";
             deptFilter.disabled = false;
             deptFilter.value = "all";
         } else {
             roleMessage.textContent = `الصلاحية: ضابط اتصال — ${currentUserProfile.dept} (تحديث الحالات وإدارة السجلات)`;
             addBtn.style.display = "inline-flex";
-            importBtn.style.display = "none";
+            bulkPresentBtn.style.display = "inline-flex";
             deptFilter.value = currentUserProfile.dept;
             deptFilter.disabled = true;
         }
@@ -1113,114 +1243,68 @@
         });
     }
 
-    // =========================================================================
-    // قراءة واستيراد ملف الإكسل الفعلي (hrdpia.xlsx)
-    // =========================================================================
-    window.handleExcelImport = async function(event) {
-        if (currentUserProfile.role !== "manager") return;
-        const file = event.target.files[0];
-        if (!file) return;
+    window.markAllPresent = async function() {
+        if (currentUserProfile.role !== "liaison") return;
+        const targetEmps = employees.filter(e => e.mainDept === currentUserProfile.dept && e.status !== "present");
+        if (targetEmps.length === 0) {
+            alert("جميع موظفي إدارتك مسجلون كـ (متواجد) بالفعل.");
+            return;
+        }
+        if (!confirm(`سيتم تحديث حالة (${targetEmps.length}) موظف إلى (🟢 متواجد) في ${currentUserProfile.dept}.\nهل تريد المتابعة؟`)) return;
 
-        const btn = document.getElementById("importExcelBtn");
+        const btn = document.getElementById("bulkPresentBtn");
         btn.disabled = true;
-        btn.textContent = "جاري قراءة الملف...";
+        btn.textContent = "جاري التحديث...";
 
         try {
-            const arrayBuffer = await file.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { type: "array" });
-            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-            const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
-            if (rawRows.length === 0) {
-                alert("الملف فارغ أو لا يحتوي على صفوف بيانات.");
-                return;
-            }
-
-            const reverseStatusMap = {
-                "متواجد": "present",
-                "عمل عن بعد": "remote",
-                "عن بعد": "remote",
-                "مجاز": "leave"
-            };
-
-            const parsedEmployees = rawRows.map((row, idx) => {
-                const rawStatus = String(row["الحالة اليومية"] || row["الحالة"] || "").trim();
-                const extVal = String(row["التحويله"] || row["التحويلة"] || "").trim();
-                return {
-                    seq: Number(row["م"] || (idx + 1)),
-                    nid: String(row["الهوية الوطنية"] || row["السجل المدني"] || "").trim(),
-                    name: String(row["الاسم"] || row["اسم الموظف"] || "").trim(),
-                    mainDept: String(row["الإدارة الرئيسية"] || "").trim(),
-                    subDept: String(row["الإدارة / القسم"] || row["القسم"] || "").trim(),
-                    email: String(row["الايميل"] || row["الإيميل"] || row["البريد الإلكتروني"] || "").trim(),
-                    ext: (extVal === "لايوجد" || extVal === "لا يوجد" || extVal === "-") ? "" : extVal,
-                    phone: String(row["الجوال"] || row["رقم الجوال"] || "").trim(),
-                    dob: String(row["تاريخ الميلاد"] || "").trim(),
-                    gender: String(row["الجنس"] || "").trim(),
-                    workStatus: String(row["حالة الموظف"] || "").trim(),
-                    cadre: String(row["الكادر الوظيفي"] || row["الكادر"] || "").trim(),
-                    rank: String(row["المرتبة"] || "").trim(),
-                    jobTitle: String(row["مسمى الوظيفة"] || row["المسمى الوظيفي"] || "").trim(),
-                    qual: String(row["المؤهل"] || "").trim(),
-                    major: String(row["التخصص"] || "").trim(),
-                    uni: String(row["الجامعة"] || row["اسم الجامعة"] || "").trim(),
-                    mgrName: String(row["المدير المباشر"] || "").trim(),
-                    status: reverseStatusMap[rawStatus] || "present",
+            const batch = writeBatch(db);
+            targetEmps.forEach(emp => {
+                batch.update(doc(db, "employees", emp.docId), {
+                    status: "present",
                     updatedAt: serverTimestamp(),
                     updatedBy: auth.currentUser.email
-                };
-            }).filter(emp => emp.name && emp.mainDept);
-
-            if (parsedEmployees.length === 0) {
-                alert("لم يتم العثور على صفوف صالحة. تأكد من وجود عمودي (الاسم) و(الإدارة الرئيسية) في الصف الأول من ملف الإكسل.");
-                return;
-            }
-
-            const counts = {};
-            parsedEmployees.forEach(e => {
-                counts[e.mainDept] = (counts[e.mainDept] || 0) + 1;
-            });
-            const summaryText = Object.entries(counts)
-                .map(([dept, count]) => `- ${dept}: ${count} موظفاً`)
-                .join("\n");
-
-            const confirmMsg = `تمت قراءة ${parsedEmployees.length} سجل صالح من ملف الإكسل بالتوزيع التالي:\n\n${summaryText}\n\nهل تريد اعتماد رفع هذه البيانات إلى قاعدة البيانات السحابية؟`;
-            if (!confirm(confirmMsg)) return;
-
-            btn.textContent = "جاري الرفع للسحابة...";
-
-            const existingSnap = await getDocs(collection(db, "employees"));
-            if (!existingSnap.empty) {
-                const replaceOld = confirm(`توجد حالياً ${existingSnap.size} سجلات سابقة في السحابة.\n\nاضغط [موافق OK] لمسح السجلات القديمة واستبدالها بالملف الجديد.\nأو اضغط [إلغاء Cancel] لإضافة الملف الجديد فوق السجلات الحالية.`);
-                if (replaceOld) {
-                    const delDocs = existingSnap.docs;
-                    for (let i = 0; i < delDocs.length; i += 400) {
-                        const delBatch = writeBatch(db);
-                        delDocs.slice(i, i + 400).forEach(d => delBatch.delete(d.ref));
-                        await delBatch.commit();
-                    }
-                }
-            }
-
-            const chunkSize = 400;
-            for (let i = 0; i < parsedEmployees.length; i += chunkSize) {
-                const chunk = parsedEmployees.slice(i, i + chunkSize);
-                const batch = writeBatch(db);
-                chunk.forEach(emp => {
-                    const newDocRef = doc(collection(db, "employees"));
-                    batch.set(newDocRef, emp);
                 });
-                await batch.commit();
-            }
-
-            alert(`تم إسقاط ورفع ${parsedEmployees.length} موظفاً إلى السحابة بنجاح.`);
+            });
+            await batch.commit();
         } catch (err) {
-            console.error(err);
-            alert("حدث خطأ أثناء استيراد ملف الإكسل: " + err.message);
+            alert("تعذر التحديث الجماعي: " + err.message);
         } finally {
-            event.target.value = "";
             btn.disabled = false;
-            btn.textContent = "📥 استيراد بيانات Excel";
+            btn.textContent = "🟢 تعيين الكل: متواجد";
+        }
+    };
+
+    window.copyDailySummary = async function() {
+        const deptFilter = document.getElementById("deptFilter").value;
+        const scopedList = employees.filter(emp => deptFilter === "all" || emp.mainDept === deptFilter);
+        const total = scopedList.length;
+        const present = scopedList.filter(e => e.status === "present").length;
+        const remote = scopedList.filter(e => e.status === "remote").length;
+        const leave = scopedList.filter(e => e.status === "leave").length;
+        const attendancePct = total > 0 ? Math.round(((present + remote) / total) * 100) : 0;
+
+        const scopeTitle = deptFilter === "all" ? "وكالة التخطيط (إجمالي الوكالة)" : deptFilter;
+        const todayStr = new Date().toLocaleDateString("ar-SA");
+
+        const summaryText =
+            `📊 *ملخص القوى العاملة اليومي*\n` +
+            `• الجهة: ${scopeTitle}\n` +
+            `• التاريخ: ${todayStr}\n` +
+            `--------------------------\n` +
+            `👥 الإجمالي: ${total}\n` +
+            `🟢 متواجد: ${present}\n` +
+            `🏠 عمل عن بعد: ${remote}\n` +
+            `🌴 مجاز: ${leave}\n` +
+            `📈 نسبة المباشرة الفعلية: ${attendancePct}%`;
+
+        try {
+            await navigator.clipboard.writeText(summaryText);
+            const btn = document.getElementById("copySummaryBtn");
+            const origText = btn.textContent;
+            btn.textContent = "✅ تم النسخ للحافظة";
+            setTimeout(() => { btn.textContent = origText; }, 2200);
+        } catch (err) {
+            alert(summaryText);
         }
     };
 
@@ -1270,10 +1354,19 @@
     };
 
     function updateStats(scopedList) {
-        document.getElementById("statTotal").textContent = scopedList.length;
-        document.getElementById("statPresent").textContent = scopedList.filter(e => e.status === "present").length;
-        document.getElementById("statRemote").textContent = scopedList.filter(e => e.status === "remote").length;
-        document.getElementById("statLeave").textContent = scopedList.filter(e => e.status === "leave").length;
+        const total = scopedList.length;
+        const present = scopedList.filter(e => e.status === "present").length;
+        const remote = scopedList.filter(e => e.status === "remote").length;
+        const leave = scopedList.filter(e => e.status === "leave").length;
+
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statPresent").textContent = present;
+        document.getElementById("statRemote").textContent = remote;
+        document.getElementById("statLeave").textContent = leave;
+
+        document.getElementById("pctPresent").textContent = total ? ((present / total) * 100).toFixed(1) + "%" : "0%";
+        document.getElementById("pctRemote").textContent = total ? ((remote / total) * 100).toFixed(1) + "%" : "0%";
+        document.getElementById("pctLeave").textContent = total ? ((leave / total) * 100).toFixed(1) + "%" : "0%";
     }
 
     window.renderTable = function() {
@@ -1497,25 +1590,9 @@
         }
     };
 
-    window.exportToExcel = function() {
-        const deptFilter = document.getElementById("deptFilter").value;
-        const subDeptFilter = document.getElementById("subDeptFilter").value;
-        const statusFilter = document.getElementById("statusFilter").value;
-        const search = document.getElementById("searchInput").value.trim().toLowerCase();
-
-        const dataToExport = employees.filter(emp => {
-            if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
-            if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
-            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
-            if (search) {
-                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
-                if (!hay.includes(search)) return false;
-            }
-            return true;
-        });
-
+    function mapRowsForExcel(list) {
         const statusMap = { present: "متواجد", remote: "عمل عن بعد", leave: "مجاز" };
-        const rows = dataToExport.map((emp, idx) => ({
+        return list.map((emp, idx) => ({
             "م": idx + 1,
             "الهوية الوطنية": emp.nid,
             "الاسم": emp.name,
@@ -1536,11 +1613,46 @@
             "المدير المباشر": emp.mgrName,
             "الحالة اليومية": statusMap[emp.status] || "متواجد"
         }));
+    }
 
-        const ws = XLSX.utils.json_to_sheet(rows);
-        ws["!dir"] = "rtl";
+    window.exportToExcel = function() {
+        const deptFilter = document.getElementById("deptFilter").value;
+        const subDeptFilter = document.getElementById("subDeptFilter").value;
+        const statusFilter = document.getElementById("statusFilter").value;
+        const search = document.getElementById("searchInput").value.trim().toLowerCase();
+
+        const dataToExport = employees.filter(emp => {
+            if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
+            if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
+            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
+            if (search) {
+                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
+                if (!hay.includes(search)) return false;
+            }
+            return true;
+        });
+
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "القوى العاملة");
+        const mainWs = XLSX.utils.json_to_sheet(mapRowsForExcel(dataToExport));
+        mainWs["!dir"] = "rtl";
+        XLSX.utils.book_append_sheet(wb, mainWs, "القوى العاملة");
+
+        if (currentUserProfile.role === "manager" && deptFilter === "all") {
+            const depts = [
+                "الإدارة العامة للتخطيط",
+                "مكتب الوكيل",
+                "الإدارة العامة لقياس الأداء",
+                "إدارة التخطيط المدرسي"
+            ];
+            depts.forEach(dName => {
+                const deptList = dataToExport.filter(e => e.mainDept === dName);
+                if (deptList.length > 0) {
+                    const dWs = XLSX.utils.json_to_sheet(mapRowsForExcel(deptList));
+                    dWs["!dir"] = "rtl";
+                    XLSX.utils.book_append_sheet(wb, dWs, dName.slice(0, 30));
+                }
+            });
+        }
 
         const dateStr = new Date().toISOString().slice(0, 10);
         XLSX.writeFile(wb, `بيان_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
