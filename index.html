@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#0f4c5c">
     <title>HR DPIA — نظام متابعة القوى العاملة</title>
 
+    <link rel="manifest" href="/manifest.json">
+
     <script>
         if (window.location.hostname.includes("github.io")) {
             window.location.replace("https://hr.dpia-it.workers.dev");
@@ -197,13 +199,33 @@
             border-color: #f59e0b;
         }
 
+        .btn-native-install {
+            background: #f59e0b;
+            color: #0f172a;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn-native-install:hover {
+            background: #fbbf24;
+        }
+
         .user-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: rgba(0,0,0,0.22);
             padding: 6px 12px;
             border-radius: 8px;
+            flex-wrap: wrap;
         }
 
         .user-email-badge {
@@ -211,6 +233,21 @@
             color: #f8fafc;
             direction: ltr;
             font-family: Consolas, monospace;
+        }
+
+        .btn-pwd {
+            background: rgba(255,255,255,0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-pwd:hover {
+            background: rgba(255,255,255,0.3);
         }
 
         .btn-logout {
@@ -756,8 +793,8 @@
                 دخول إلى النظام
             </button>
         </form>
-        <button type="button" onclick="downloadDesktopShortcut()" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem; border-color: var(--primary); color: var(--primary);">
-            📌 تنزيل أيقونة النظام لسطح المكتب
+        <button type="button" id="loginNativeInstallBtn" onclick="installNativeApp()" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem; display: none; border-color: var(--primary); color: var(--primary);">
+            📲 تثبيت النظام كتطبيق في المتصفح
         </button>
     </div>
 </div>
@@ -772,14 +809,15 @@
         </div>
 
         <div class="header-right">
+            <button type="button" id="nativeInstallBtn" class="btn-native-install" onclick="installNativeApp()" title="تثبيت النظام كتطبيق مستقل في المتصفح">
+                📲 تثبيت التطبيق
+            </button>
             <button type="button" id="fsModeBtn" class="btn-app-mode" onclick="toggleAppFullscreen()" title="تشغيل النظام في نافذة تطبيق كاملة بدون أشرطة المتصفح">
                 🖥️ وضع التطبيق
             </button>
-            <button type="button" class="btn-app-mode" onclick="downloadDesktopShortcut()" title="تنزيل أيقونة اختصار لوضعها على سطح المكتب">
-                📌 أيقونة سطح المكتب
-            </button>
             <div class="user-controls">
                 <span class="user-email-badge" id="currentUserEmail">---</span>
+                <button type="button" class="btn-pwd" onclick="openPasswordModal()" title="تغيير كلمة المرور الخاصة بحسابك">🔑 كلمة المرور</button>
                 <button class="btn-logout" onclick="handleLogout()">تسجيل خروج</button>
             </div>
         </div>
@@ -879,9 +917,37 @@
             <span class="dos-cursor"></span>
         </div>
         <div class="dos-prompt-ltr">
-            <span>C:\MOE\PLANNING&gt; VER 2.4 --STANDALONE-MODE</span>
+            <span>C:\MOE\PLANNING&gt; VER 2.6 --PWA-NATIVE-READY</span>
         </div>
     </footer>
+</div>
+
+<div class="modal" id="passwordModal">
+    <div class="modal-content" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3>🔑 تغيير كلمة المرور</h3>
+            <button type="button" onclick="closePasswordModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">&times;</button>
+        </div>
+        <div id="pwdAlertBox" style="display:none; padding:0.6rem; border-radius:6px; font-size:0.85rem; font-weight:700; margin-bottom:0.8rem;"></div>
+        <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+            <div class="form-group">
+                <label>كلمة المرور الحالية *</label>
+                <input type="password" id="currentPwdInput" required dir="ltr" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور الجديدة (6 خانات على الأقل) *</label>
+                <input type="password" id="newPwdInput" required minlength="6" dir="ltr" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>تأكيد كلمة المرور الجديدة *</label>
+                <input type="password" id="confirmPwdInput" required minlength="6" dir="ltr" placeholder="••••••••">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closePasswordModal()">إلغاء</button>
+                <button type="submit" id="savePwdBtn" class="btn btn-primary">حفظ كلمة المرور</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div class="modal" id="dosAboutModal">
@@ -1054,7 +1120,10 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+        getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+        updatePassword, EmailAuthProvider, reauthenticateWithCredential
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
         getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
         onSnapshot, query, where, writeBatch, serverTimestamp
@@ -1080,7 +1149,42 @@
     let currentUserProfile = null;
     let unsubscribeSnapshot = null;
 
-    // تشغيل وإغلاق وضع التطبيق الكامل (Fullscreen Standalone Mode)
+    // تسجيل Service Worker وتفعيل التثبيت الأصلي للتطبيق داخل المتصفح (PWA)
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const headerBtn = document.getElementById("nativeInstallBtn");
+        const loginBtn = document.getElementById("loginNativeInstallBtn");
+        if (headerBtn) headerBtn.style.display = "inline-flex";
+        if (loginBtn) loginBtn.style.display = "inline-flex";
+    });
+
+    window.installNativeApp = async function() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+            deferredPrompt = null;
+            document.getElementById("nativeInstallBtn").style.display = "none";
+            document.getElementById("loginNativeInstallBtn").style.display = "none";
+        }
+    };
+
+    window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        const headerBtn = document.getElementById("nativeInstallBtn");
+        const loginBtn = document.getElementById("loginNativeInstallBtn");
+        if (headerBtn) headerBtn.style.display = "none";
+        if (loginBtn) loginBtn.style.display = "none";
+    });
+
+    // وضع التطبيق بملء الشاشة
     window.toggleAppFullscreen = async function() {
         try {
             if (!document.fullscreenElement) {
@@ -1105,32 +1209,6 @@
         }
     });
 
-    // توليد وتنزيل أيقونة اختصار قياسية لسطح المكتب لا تتعارض مع قيود الدومين
-window.downloadDesktopShortcut = function() {
-        const redirectHtml =
-            '<!DOCTYPE html>\n' +
-            '<html lang="ar" dir="rtl">\n' +
-            '<head>\n' +
-            '<meta charset="UTF-8">\n' +
-            '<meta http-equiv="refresh" content="0; url=https://hr.dpia-it.workers.dev">\n' +
-            '<title>نظام القوى العاملة - وكالة التخطيط</title>\n' +
-            '</head>\n' +
-            '<body style="font-family:Tajawal,sans-serif;text-align:center;padding-top:20vh;">\n' +
-            '<p>جاري فتح نظام متابعة القوى العاملة...</p>\n' +
-            '<script>window.location.replace("https://hr.dpia-it.workers.dev");<\/script>\n' +
-            '</body>\n' +
-            '</html>';
-
-        const blob = new Blob([redirectHtml], { type: "text/html;charset=utf-8" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "نظام القوى العاملة - وكالة التخطيط.html";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-    };
-
     window.handleLogin = async function(e) {
         e.preventDefault();
         let loginId = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -1148,6 +1226,11 @@ window.downloadDesktopShortcut = function() {
 
         try {
             await signInWithEmailAndPassword(auth, loginId, password);
+            if (password === "123456") {
+                setTimeout(() => {
+                    openPasswordModal(true);
+                }, 700);
+            }
         } catch (error) {
             errBox.textContent = "تعذر تسجيل الدخول: تأكد من صحة اسم المستخدم وكلمة المرور.";
             errBox.style.display = "block";
@@ -1206,6 +1289,81 @@ window.downloadDesktopShortcut = function() {
             await signOut(auth);
         }
     });
+
+    window.openPasswordModal = function(isDefaultWarning = false) {
+        document.getElementById("changePasswordForm").reset();
+        const alertBox = document.getElementById("pwdAlertBox");
+        if (isDefaultWarning) {
+            alertBox.style.background = "#fffbeb";
+            alertBox.style.color = "#b45309";
+            alertBox.style.border = "1px solid #fde68a";
+            alertBox.textContent = "تنبيه أمني: أنت تستخدم كلمة المرور الافتراضية (123456). يُرجى تعيين كلمة مرور خاصة بك الآن.";
+            alertBox.style.display = "block";
+        } else {
+            alertBox.style.display = "none";
+        }
+        document.getElementById("passwordModal").classList.add("active");
+    };
+
+    window.closePasswordModal = function() {
+        document.getElementById("passwordModal").classList.remove("active");
+    };
+
+    window.handleChangePassword = async function(e) {
+        e.preventDefault();
+        const currentPwd = document.getElementById("currentPwdInput").value;
+        const newPwd = document.getElementById("newPwdInput").value;
+        const confirmPwd = document.getElementById("confirmPwdInput").value;
+        const alertBox = document.getElementById("pwdAlertBox");
+        const btn = document.getElementById("savePwdBtn");
+
+        alertBox.style.display = "none";
+
+        if (newPwd !== confirmPwd) {
+            alertBox.style.background = "#fef2f2";
+            alertBox.style.color = "#dc2626";
+            alertBox.style.border = "1px solid #fecaca";
+            alertBox.textContent = "كلمة المرور الجديدة وتأكيدها غير متطابقتين.";
+            alertBox.style.display = "block";
+            return;
+        }
+
+        if (newPwd === "123456") {
+            alertBox.style.background = "#fef2f2";
+            alertBox.style.color = "#dc2626";
+            alertBox.style.border = "1px solid #fecaca";
+            alertBox.textContent = "يرجى اختيار كلمة مرور مختلفة عن كلمة المرور الافتراضية (123456).";
+            alertBox.style.display = "block";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "جاري التحديث...";
+
+        try {
+            const user = auth.currentUser;
+            const credential = EmailAuthProvider.credential(user.email, currentPwd);
+            await reauthenticateWithCredential(user, credential);
+            await updatePassword(user, newPwd);
+
+            alertBox.style.background = "#f0fdf4";
+            alertBox.style.color = "#16a34a";
+            alertBox.style.border = "1px solid #bbf7d0";
+            alertBox.textContent = "✅ تم تغيير كلمة المرور بنجاح.";
+            alertBox.style.display = "block";
+
+            setTimeout(() => closePasswordModal(), 1400);
+        } catch (err) {
+            alertBox.style.background = "#fef2f2";
+            alertBox.style.color = "#dc2626";
+            alertBox.style.border = "1px solid #fecaca";
+            alertBox.textContent = "تعذر التحديث: تأكد من صحة كلمة المرور الحالية.";
+            alertBox.style.display = "block";
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "حفظ كلمة المرور";
+        }
+    };
 
     function configureUIByRole() {
         const roleMessage = document.getElementById("roleMessage");
