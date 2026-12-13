@@ -1106,15 +1106,25 @@
     });
 
     // توليد وتنزيل أيقونة اختصار قياسية لسطح المكتب لا تتعارض مع قيود الدومين
-    window.downloadDesktopShortcut = function() {
-        const shortcutContent =
-            "[InternetShortcut]\r\n" +
-            "URL=https://hr.dpia-it.workers.dev\r\n" +
-            "IconIndex=0\r\n";
-        const blob = new Blob([shortcutContent], { type: "application/internet-shortcut" });
+window.downloadDesktopShortcut = function() {
+        const redirectHtml =
+            '<!DOCTYPE html>\n' +
+            '<html lang="ar" dir="rtl">\n' +
+            '<head>\n' +
+            '<meta charset="UTF-8">\n' +
+            '<meta http-equiv="refresh" content="0; url=https://hr.dpia-it.workers.dev">\n' +
+            '<title>نظام القوى العاملة - وكالة التخطيط</title>\n' +
+            '</head>\n' +
+            '<body style="font-family:Tajawal,sans-serif;text-align:center;padding-top:20vh;">\n' +
+            '<p>جاري فتح نظام متابعة القوى العاملة...</p>\n' +
+            '<script>window.location.replace("https://hr.dpia-it.workers.dev");<\/script>\n' +
+            '</body>\n' +
+            '</html>';
+
+        const blob = new Blob([redirectHtml], { type: "text/html;charset=utf-8" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = "نظام القوى العاملة - وكالة التخطيط.url";
+        link.download = "نظام القوى العاملة - وكالة التخطيط.html";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
