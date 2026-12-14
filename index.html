@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f4c5c">
-    <title>HR DPIA — قاعدة بيانات القوى العاملة</title>
+    <title>HR DPIA — نظام الموارد البشرية</title>
 
     <link rel="manifest" href="/manifest.json">
 
@@ -816,7 +816,7 @@
     <div class="login-card">
         <div class="login-badge">وكالة التخطيط</div>
         <h2>تسجيل الدخول للنظام</h2>
-        <p>قاعدة بيانات القوى العاملة وتحديث السجلات</p>
+        <p>نظام القوى العاملة وتحديث السجلات</p>
         <div id="loginError" class="login-error"></div>
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="login-group">
@@ -842,7 +842,7 @@
         <div class="brand">
             <div class="brand-badge">وكالة التخطيط</div>
             <div>
-                <h1 style="font-size: 1.15rem;">قاعدة بيانات القوى العاملة في وكالة التخطيط</h1>
+                <h1 style="font-size: 1.15rem;">نظام القوى العاملة في وكالة التخطيط</h1>
             </div>
         </div>
 
@@ -986,7 +986,7 @@
                     </tr>
                 </thead>
                 <tbody id="employeeTableBody">
-                    <tr><td colspan="6" style="text-align:center; padding: 2rem; font-weight:700;">جاري تحميل البيانات من السحابة...</td></tr>
+                    <tr><td colspan="6" style="text-align:center; padding: 2rem; font-weight:700;">جاري تحميل البيانات من النظام...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -1001,6 +1001,19 @@
             <span>C:\MOE\PLANNING&gt; VER 3.0 --WORKFORCE-REGISTRY</span>
         </div>
     </footer>
+</div>
+
+<!-- نافذة التنبيهات وتأكيد الإجراءات المخصصة -->
+<div class="modal" id="customDialogModal" style="z-index: 3000;">
+    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 1.5rem;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;" id="dialogIcon">⚠️</div>
+        <h3 id="dialogTitle" style="margin-bottom: 0.5rem; color: var(--primary);">تأكيد الإجراء</h3>
+        <p id="dialogMessage" style="color: var(--muted); font-size: 0.92rem; margin-bottom: 1.3rem; line-height: 1.5;"></p>
+        <div style="display: flex; justify-content: center; gap: 0.6rem;">
+            <button type="button" id="dialogConfirmBtn" class="btn btn-primary" style="min-width: 95px;">موافق</button>
+            <button type="button" id="dialogCancelBtn" class="btn btn-outline" style="min-width: 95px;">إلغاء</button>
+        </div>
+    </div>
 </div>
 
 <div class="modal" id="passwordModal">
@@ -1084,7 +1097,7 @@
         <div class="print-only-header">
             <div>
                 <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
-                <div style="font-size: 0.85rem; color: var(--muted);">قاعدة بيانات القوى العاملة</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">نظام القوى العاملة</div>
             </div>
             <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
         </div>
@@ -1097,7 +1110,7 @@
         <div class="detail-grid" id="detailBody"></div>
 
         <div class="print-only-footer">
-            <span>مستخرج آلياً من قاعدة بيانات القوى العاملة — وكالة التخطيط</span>
+            <span>مستخرج آلياً من نظام القوى العاملة — وكالة التخطيط</span>
             <span>تطوير الدعم التقني في وكالة التخطيط</span>
         </div>
 
@@ -1200,7 +1213,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline" onclick="closeFormModal()">إلغاء</button>
-                <button type="submit" id="saveFormBtn" class="btn btn-primary">حفظ في السحابة</button>
+                <button type="submit" id="saveFormBtn" class="btn btn-primary">حفظ في النظام</button>
             </div>
         </form>
     </div>
@@ -1270,6 +1283,57 @@
         if (headerBtn) headerBtn.style.display = "none";
         if (loginBtn) loginBtn.style.display = "none";
     });
+
+    // نوافذ التنبيه والتأكيد المخصصة بدلاً من نوافذ المتصفح الافتراضية
+    window.showAlert = function(message, title = "تنبيه", icon = "ℹ️") {
+        return new Promise((resolve) => {
+            document.getElementById("dialogIcon").textContent = icon;
+            document.getElementById("dialogTitle").textContent = title;
+            document.getElementById("dialogMessage").textContent = message;
+            const confirmBtn = document.getElementById("dialogConfirmBtn");
+            const cancelBtn = document.getElementById("dialogCancelBtn");
+
+            confirmBtn.textContent = "حسناً";
+            confirmBtn.style.background = "";
+            cancelBtn.style.display = "none";
+
+            const modal = document.getElementById("customDialogModal");
+            modal.classList.add("active");
+
+            confirmBtn.onclick = () => {
+                modal.classList.remove("active");
+                resolve(true);
+            };
+        });
+    };
+
+    window.showConfirm = function(message, title = "تأكيد الحذف") {
+        return new Promise((resolve) => {
+            document.getElementById("dialogIcon").textContent = "⚠️";
+            document.getElementById("dialogTitle").textContent = title;
+            document.getElementById("dialogMessage").textContent = message;
+            const confirmBtn = document.getElementById("dialogConfirmBtn");
+            const cancelBtn = document.getElementById("dialogCancelBtn");
+
+            confirmBtn.textContent = "نعم، متأكد";
+            confirmBtn.style.background = "var(--danger)";
+            cancelBtn.style.display = "inline-flex";
+
+            const modal = document.getElementById("customDialogModal");
+            modal.classList.add("active");
+
+            confirmBtn.onclick = () => {
+                confirmBtn.style.background = "";
+                modal.classList.remove("active");
+                resolve(true);
+            };
+            cancelBtn.onclick = () => {
+                confirmBtn.style.background = "";
+                modal.classList.remove("active");
+                resolve(false);
+            };
+        });
+    };
 
     // دوال توحيد تصنيف الكادر الوظيفي والجنس لقراءة البيانات الحالية بدقة
     function normalizeCadreKey(rawCadre) {
@@ -1353,7 +1417,7 @@
             const userSnap = await getDoc(userDocRef);
 
             if (!userSnap.exists()) {
-                alert("حسابك مسجل في المصادقة ولكن لم يتم تعريف صلاحياته في قاعدة البيانات (users).");
+                await showAlert("حسابك مسجل في النظام ولكن لم يتم تعريف صلاحياته الإدارية بعد.", "تنبيه الصلاحيات", "⚠️");
                 await signOut(auth);
                 return;
             }
@@ -1371,7 +1435,7 @@
             startRealtimeSync();
         } catch (err) {
             console.error(err);
-            alert("حدث خطأ أثناء تحميل صلاحيات الحساب: " + err.message);
+            await showAlert("حدث خطأ أثناء تحميل صلاحيات الحساب: " + err.message, "خطأ", "❌");
             await signOut(auth);
         }
     });
@@ -1488,9 +1552,9 @@
             updateTimestamp();
             populateSubDeptFilter();
             renderTable();
-        }, (error) => {
+        }, async (error) => {
             console.error("Firestore Sync Error:", error);
-            alert("تعذرت قراءة البيانات من السحابة. تأكد من نشر قواعد Firestore Rules.");
+            await showAlert("تعذرت قراءة السجلات من النظام. يرجى التحقق من الصلاحيات.", "خطأ في الاتصال", "❌");
         });
     }
 
@@ -1790,21 +1854,22 @@
             }
             closeFormModal();
         } catch (err) {
-            alert("تعذر حفظ البيانات في السحابة: " + err.message);
+            await showAlert("تعذر حفظ البيانات في النظام: " + err.message, "خطأ", "❌");
         } finally {
             saveBtn.disabled = false;
-            saveBtn.textContent = "حفظ في السحابة";
+            saveBtn.textContent = "حفظ في النظام";
         }
     };
 
     window.deleteEmployee = async function(docId) {
         const emp = employees.find(e => e.docId === docId);
         if (!emp) return;
-        if (confirm(`هل أنت متأكد من حذف سجل الموظف: ${emp.name}؟`)) {
+        const confirmed = await showConfirm(`هل أنت متأكد من حذف سجل الموظف: ${emp.name}؟`);
+        if (confirmed) {
             try {
                 await deleteDoc(doc(db, "employees", docId));
             } catch (err) {
-                alert("تعذر حذف السجل: " + err.message);
+                await showAlert("تعذر حذف السجل: " + err.message, "خطأ", "❌");
             }
         }
     };
@@ -1874,7 +1939,7 @@
         }
 
         const dateStr = new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(wb, `قاعدة_بيانات_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
+        XLSX.writeFile(wb, `بيان_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
     };
 
     window.openDosAboutModal = function() {
@@ -1893,7 +1958,7 @@
         const msg = document.getElementById("ticketMessage").value.trim();
         const currentUserEmail = auth.currentUser ? auth.currentUser.email : "غير محدد";
 
-        const subject = encodeURIComponent(`[قاعدة بيانات القوى العاملة - وكالة التخطيط] ${type}`);
+        const subject = encodeURIComponent(`[نظام القوى العاملة - وكالة التخطيط] ${type}`);
         const body = encodeURIComponent(
             `السلام عليكم ورحمة الله وبركاته،\n\n` +
             `• التصنيف: ${type}\n` +
