@@ -4,18 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f4c5c">
-    <title>HR DPIA  </title>
-
-    <link rel="manifest" href="/manifest.json">
-
-    <script>
-        if (window.location.hostname.includes("github.io")) {
-            window.location.replace("https://hr.dpia-it.workers.dev");
-        }
-    </script>
+    <title>HR DPIA — نظام القوى العاملة</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <style>
         :root {
             --primary: #0f4c5c;
@@ -174,25 +170,6 @@
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-        }
-
-        .btn-native-install {
-            background: #f59e0b;
-            color: #0f172a;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 0.8rem;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-        }
-
-        .btn-native-install:hover {
-            background: #fbbf24;
         }
 
         .user-controls {
@@ -763,7 +740,7 @@
     <div class="login-card">
         <div class="login-badge">وكالة التخطيط</div>
         <h2>تسجيل الدخول للنظام</h2>
-        <p>نظام تحديث السجلات</p>
+        <p>نظام القوى العاملة وتحديث السجلات</p>
         <div id="loginError" class="login-error"></div>
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="login-group">
@@ -778,9 +755,6 @@
                 دخول إلى النظام
             </button>
         </form>
-        <button type="button" id="loginNativeInstallBtn" onclick="installNativeApp()" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem; display: none; border-color: var(--primary); color: var(--primary);">
-            📲 تثبيت النظام كتطبيق في المتصفح
-        </button>
     </div>
 </div>
 
@@ -789,14 +763,11 @@
         <div class="brand">
             <div class="brand-badge">وكالة التخطيط</div>
             <div>
-                <h1 style="font-size: 1.15rem;">نظام الموارد البشرية وكالة التخطيط</h1>
+                <h1 style="font-size: 1.15rem;">نظام القوى العاملة في وكالة التخطيط</h1>
             </div>
         </div>
 
         <div class="header-right">
-            <button type="button" id="nativeInstallBtn" class="btn-native-install" onclick="installNativeApp()" title="تثبيت النظام كتطبيق مستقل في المتصفح">
-                📲 تثبيت التطبيق
-            </button>
             <div class="user-controls">
                 <span class="user-email-badge" id="currentUserEmail">---</span>
                 <button type="button" class="btn-pwd" onclick="openPasswordModal()" title="تغيير كلمة المرور الخاصة بحسابك">🔑 كلمة المرور</button>
@@ -819,7 +790,7 @@
             <!-- البطاقة 1: الإجمالي -->
             <div class="kpi-card total-card" onclick="resetQuickFilters()" title="اضغط لعرض جميع الموظفين">
                 <div class="total-big-num" id="statTotal">0</div>
-                <div class="total-label">إجمالي العدد (100%)</div>
+                <div class="total-label">إجمالي القوى العاملة (100%)</div>
             </div>
 
             <!-- البطاقة 2: الكادر الوظيفي -->
@@ -996,7 +967,7 @@
         <div class="print-only-header">
             <div>
                 <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
-                <div style="font-size: 0.85rem; color: var(--muted);">HRة</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">نظام القوى العاملة</div>
             </div>
             <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
         </div>
@@ -1008,7 +979,10 @@
 
         <div class="detail-grid" id="detailBody"></div>
 
-
+        <div class="print-only-footer">
+            <span>مستخرج آلياً من نظام القوى العاملة — وكالة التخطيط</span>
+            <span>تطوير الدعم التقني في وكالة التخطيط</span>
+        </div>
 
         <div class="modal-footer no-print">
             <button type="button" class="btn btn-success" onclick="printEmployeeCard()">🖨️ طباعة / حفظ PDF</button>
@@ -1115,17 +1089,7 @@
     </div>
 </div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-        getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-        updatePassword, EmailAuthProvider, reauthenticateWithCredential
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-        getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
-        onSnapshot, query, where, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+<script>
     const firebaseConfig = {
         apiKey: "AIzaSyDp_u4YnJ0tH4m4qiRdsbDsEWXo9bp3u70",
         authDomain: "hrdpia-ccea6.firebaseapp.com",
@@ -1135,47 +1099,13 @@
         appId: "1:827543080788:web:5fc43421de27608cae82c1"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
     let employees = [];
     let currentUserProfile = null;
     let unsubscribeSnapshot = null;
-
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-
-    let deferredPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        const headerBtn = document.getElementById("nativeInstallBtn");
-        const loginBtn = document.getElementById("loginNativeInstallBtn");
-        if (headerBtn) headerBtn.style.display = "inline-flex";
-        if (loginBtn) loginBtn.style.display = "inline-flex";
-    });
-
-    window.installNativeApp = async function() {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === "accepted") {
-            deferredPrompt = null;
-            document.getElementById("nativeInstallBtn").style.display = "none";
-            document.getElementById("loginNativeInstallBtn").style.display = "none";
-        }
-    };
-
-    window.addEventListener("appinstalled", () => {
-        deferredPrompt = null;
-        const headerBtn = document.getElementById("nativeInstallBtn");
-        const loginBtn = document.getElementById("loginNativeInstallBtn");
-        if (headerBtn) headerBtn.style.display = "none";
-        if (loginBtn) loginBtn.style.display = "none";
-    });
 
     // نوافذ التنبيه والتأكيد المخصصة بدلاً من نوافذ المتصفح الافتراضية
     window.showAlert = function(message, title = "تنبيه", icon = "ℹ️") {
@@ -1268,14 +1198,14 @@
         btn.textContent = "جاري التحقق...";
 
         try {
-            await signInWithEmailAndPassword(auth, loginId, password);
+            await auth.signInWithEmailAndPassword(loginId, password);
             if (password === "123456") {
                 setTimeout(() => {
                     openPasswordModal(true);
                 }, 700);
             }
         } catch (error) {
-            errBox.textContent = "تعذر تسجيل الدخول: تأكد من صحة اسم المستخدم وكلمة المرور.";
+            errBox.textContent = "تعذر تسجيل الدخول: تأكد من صحة اسم المستخدم وكلمة المرور والاتصال بالإنترنت.";
             errBox.style.display = "block";
             btn.disabled = false;
             btn.textContent = "دخول إلى النظام";
@@ -1287,10 +1217,10 @@
             unsubscribeSnapshot();
             unsubscribeSnapshot = null;
         }
-        await signOut(auth);
+        await auth.signOut();
     };
 
-    onAuthStateChanged(auth, async (user) => {
+    auth.onAuthStateChanged(async (user) => {
         const loginOverlay = document.getElementById("loginOverlay");
         const appWrapper = document.getElementById("appWrapper");
         const loginBtn = document.getElementById("loginSubmitBtn");
@@ -1306,12 +1236,11 @@
         }
 
         try {
-            const userDocRef = doc(db, "users", user.uid);
-            const userSnap = await getDoc(userDocRef);
+            const userSnap = await db.collection("users").doc(user.uid).get();
 
-            if (!userSnap.exists()) {
+            if (!userSnap.exists) {
                 await showAlert("حسابك مسجل في النظام ولكن لم يتم تعريف صلاحياته الإدارية بعد.", "تنبيه الصلاحيات", "⚠️");
-                await signOut(auth);
+                await auth.signOut();
                 return;
             }
 
@@ -1329,7 +1258,7 @@
         } catch (err) {
             console.error(err);
             await showAlert("حدث خطأ أثناء تحميل صلاحيات الحساب: " + err.message, "خطأ", "❌");
-            await signOut(auth);
+            await auth.signOut();
         }
     });
 
@@ -1385,9 +1314,9 @@
 
         try {
             const user = auth.currentUser;
-            const credential = EmailAuthProvider.credential(user.email, currentPwd);
-            await reauthenticateWithCredential(user, credential);
-            await updatePassword(user, newPwd);
+            const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPwd);
+            await user.reauthenticateWithCredential(credential);
+            await user.updatePassword(newPwd);
 
             alertBox.style.background = "#f0fdf4";
             alertBox.style.color = "#16a34a";
@@ -1429,12 +1358,12 @@
     function startRealtimeSync() {
         if (unsubscribeSnapshot) unsubscribeSnapshot();
 
-        const empCol = collection(db, "employees");
+        const empCol = db.collection("employees");
         const q = (currentUserProfile.role === "manager")
             ? empCol
-            : query(empCol, where("mainDept", "==", currentUserProfile.dept));
+            : empCol.where("mainDept", "==", currentUserProfile.dept);
 
-        unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+        unsubscribeSnapshot = q.onSnapshot((snapshot) => {
             employees = snapshot.docs.map(docSnap => ({
                 docId: docSnap.id,
                 ...docSnap.data()
@@ -1732,15 +1661,15 @@
             major: document.getElementById("empMajor").value.trim(),
             uni: document.getElementById("empUni").value.trim(),
             mgrName: document.getElementById("empMgrName").value.trim(),
-            updatedAt: serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             updatedBy: auth.currentUser.email
         };
 
         try {
             if (docId) {
-                await updateDoc(doc(db, "employees", docId), empData);
+                await db.collection("employees").doc(docId).update(empData);
             } else {
-                await addDoc(collection(db, "employees"), {
+                await db.collection("employees").add({
                     ...empData,
                     seq: 0
                 });
@@ -1760,7 +1689,7 @@
         const confirmed = await showConfirm(`هل أنت متأكد من حذف سجل الموظف: ${emp.name}؟`);
         if (confirmed) {
             try {
-                await deleteDoc(doc(db, "employees", docId));
+                await db.collection("employees").doc(docId).delete();
             } catch (err) {
                 await showAlert("تعذر حذف السجل: " + err.message, "خطأ", "❌");
             }
@@ -1812,7 +1741,7 @@
         const wb = XLSX.utils.book_new();
         const mainWs = XLSX.utils.json_to_sheet(mapRowsForExcel(dataToExport));
         mainWs["!dir"] = "rtl";
-        XLSX.utils.book_append_sheet(wb, mainWs, "HR");
+        XLSX.utils.book_append_sheet(wb, mainWs, "القوى العاملة");
 
         if (currentUserProfile.role === "manager" && deptFilter === "all") {
             const depts = [
@@ -1832,7 +1761,7 @@
         }
 
         const dateStr = new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(wb, `بيان_منسوبي_وكالة_التخطيط_${dateStr}.xlsx`);
+        XLSX.writeFile(wb, `بيان_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
     };
 </script>
 </body>
