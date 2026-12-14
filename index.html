@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f4c5c">
-    <title>HR DPIA — نظام متابعة القوى العاملة</title>
+    <title>HR DPIA — قاعدة بيانات القوى العاملة</title>
 
     <link rel="manifest" href="/manifest.json">
 
@@ -28,7 +28,9 @@
             --danger: #dc2626;
             --warning: #d97706;
             --success: #16a34a;
-            --remote: #2563eb;
+            --info: #0284c7;
+            --purple: #7c3aed;
+            --pink: #db2777;
         }
 
         * {
@@ -174,31 +176,6 @@
             flex-wrap: wrap;
         }
 
-        .btn-app-mode {
-            background: rgba(255,255,255,0.16);
-            color: #ffffff;
-            border: 1px solid rgba(255,255,255,0.35);
-            padding: 6px 11px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.8rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: background 0.15s;
-        }
-
-        .btn-app-mode:hover {
-            background: rgba(255,255,255,0.28);
-        }
-
-        .btn-app-mode.active-fs {
-            background: #f59e0b;
-            color: #0f172a;
-            border-color: #f59e0b;
-        }
-
         .btn-native-install {
             background: #f59e0b;
             color: #0f172a;
@@ -308,64 +285,147 @@
             background: var(--success);
         }
 
-        .stats-grid {
+        /* لوحة المؤشرات التحليلية الثلاثية */
+        .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: 1fr 2fr 1.4fr;
             gap: 0.9rem;
             margin-bottom: 1rem;
         }
 
-        @media (max-width: 900px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 1050px) {
+            .kpi-grid { grid-template-columns: 1fr; }
         }
 
-        .stat-card {
+        .kpi-card {
             background: var(--card);
-            padding: 0.85rem 1.1rem;
+            padding: 0.9rem 1.1rem;
             border-radius: 8px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            border-right: 4px solid var(--primary);
+            border-top: 3px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-card.total-card {
+            cursor: pointer;
+            transition: transform 0.12s;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .kpi-card.total-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-header {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.65rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            cursor: pointer;
-            transition: transform 0.1s;
         }
 
-        .stat-card:hover { transform: translateY(-2px); }
-        .stat-card.present { border-right-color: var(--success); }
-        .stat-card.remote { border-right-color: var(--remote); }
-        .stat-card.leave { border-right-color: var(--warning); }
-
-        .stat-title {
-            font-size: 0.9rem;
+        .kpi-sub-hint {
+            font-size: 0.74rem;
+            font-weight: 500;
             color: var(--muted);
+        }
+
+        .total-big-num {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.1;
+            direction: ltr;
+        }
+
+        .total-label {
+            font-size: 0.9rem;
             font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            color: var(--muted);
+            margin-top: 4px;
         }
 
-        .stat-numbers {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
+        .metric-pills-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
         }
 
-        .stat-value {
-            font-size: 1.6rem;
+        .metric-pills-row.two-cols {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .metric-pill {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.5rem 0.65rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: right;
+        }
+
+        .metric-pill:hover {
+            background: #e0f2fe;
+            border-color: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        .metric-pill-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            display: block;
+        }
+
+        .metric-pill-values {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 3px;
+        }
+
+        .metric-count {
+            font-size: 1.25rem;
             font-weight: 800;
             color: var(--text);
             direction: ltr;
-            line-height: 1.1;
         }
 
-        .stat-pct {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: var(--muted);
+        .metric-pct {
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
             direction: ltr;
-            margin-top: 2px;
+        }
+
+        .pct-admin { background: #e0f2fe; color: #0369a1; }
+        .pct-edu { background: #dcfce7; color: #15803d; }
+        .pct-contract { background: #fef3c7; color: #b45309; }
+        .pct-male { background: #ede9fe; color: #6d28d9; }
+        .pct-female { background: #fce7f3; color: #be185d; }
+
+        .stacked-bar {
+            height: 7px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            display: flex;
+            margin-top: 0.65rem;
+        }
+
+        .bar-seg {
+            height: 100%;
+            transition: width 0.35s ease;
         }
 
         .toolbar {
@@ -385,17 +445,17 @@
         .filters {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.6rem;
+            gap: 0.55rem;
             flex: 1;
         }
 
         .filters input, .filters select {
-            padding: 0.45rem 0.75rem;
+            padding: 0.45rem 0.7rem;
             border: 1px solid var(--grid-border);
             border-radius: 6px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             outline: none;
-            min-width: 165px;
+            min-width: 150px;
         }
 
         .filters input:focus, .filters select:focus {
@@ -426,8 +486,6 @@
         .btn-primary:hover { background: var(--primary-light); }
         .btn-success { background: #107c41; color: white; }
         .btn-success:hover { background: #0c5e31; }
-        .btn-bulk { background: #0284c7; color: white; }
-        .btn-bulk:hover { background: #0369a1; }
         .btn-outline { background: #f8fafc; border: 1px solid var(--grid-border); color: var(--text); }
         .btn-outline:hover { background: #e2e8f0; }
 
@@ -437,7 +495,7 @@
             border-radius: 6px;
             overflow-y: auto;
             overflow-x: auto;
-            max-height: 62vh;
+            max-height: 60vh;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
@@ -481,43 +539,23 @@
         .col-name { text-align: right; font-weight: 700; }
         .col-dept { text-align: right; color: #1e293b; }
         .col-subdept { text-align: right; color: var(--muted); }
-        .col-status { text-align: center; width: 150px; }
+        .col-cadre { text-align: center; }
         .col-actions { text-align: center; width: 170px; }
 
-        .status-pills {
-            display: inline-flex;
-            gap: 4px;
+        .cadre-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 700;
             background: #f1f5f9;
-            padding: 2px;
-            border-radius: 6px;
+            color: #334155;
             border: 1px solid #cbd5e1;
         }
 
-        .status-btn {
-            border: none;
-            background: transparent;
-            padding: 2px 7px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            opacity: 0.45;
-            transition: all 0.15s;
-        }
-
-        .status-btn:hover { opacity: 0.85; background: #e2e8f0; }
-        .status-btn.active {
-            opacity: 1;
-            background: white;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-            transform: scale(1.05);
-        }
-
-        .status-view-icon {
-            font-size: 0.95rem;
-            font-weight: 700;
-            display: inline-block;
-            cursor: default;
-        }
+        .cadre-badge.admin { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+        .cadre-badge.edu { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+        .cadre-badge.contract { background: #fef3c7; color: #b45309; border-color: #fde68a; }
 
         .action-btns button {
             background: none;
@@ -778,7 +816,7 @@
     <div class="login-card">
         <div class="login-badge">وكالة التخطيط</div>
         <h2>تسجيل الدخول للنظام</h2>
-        <p>نظام متابعة القوى العاملة والحالة اليومية</p>
+        <p>قاعدة بيانات القوى العاملة وتحديث السجلات</p>
         <div id="loginError" class="login-error"></div>
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="login-group">
@@ -804,7 +842,7 @@
         <div class="brand">
             <div class="brand-badge">وكالة التخطيط</div>
             <div>
-                <h1 style="font-size: 1.15rem;">نظام متابعة القوى العاملة والحالة اليومية</h1>
+                <h1 style="font-size: 1.15rem;">قاعدة بيانات القوى العاملة في وكالة التخطيط</h1>
             </div>
         </div>
 
@@ -812,7 +850,6 @@
             <button type="button" id="nativeInstallBtn" class="btn-native-install" onclick="installNativeApp()" title="تثبيت النظام كتطبيق مستقل في المتصفح">
                 📲 تثبيت التطبيق
             </button>
-
             <div class="user-controls">
                 <span class="user-email-badge" id="currentUserEmail">---</span>
                 <button type="button" class="btn-pwd" onclick="openPasswordModal()" title="تغيير كلمة المرور الخاصة بحسابك">🔑 كلمة المرور</button>
@@ -830,33 +867,75 @@
             </div>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-card" onclick="quickFilterStatus('all')">
-                <span class="stat-title">إجمالي القوى العاملة</span>
-                <div class="stat-numbers">
-                    <span class="stat-value" id="statTotal">0</span>
-                    <span class="stat-pct">100%</span>
+        <!-- لوحة المؤشرات التحليلية العامة -->
+        <div class="kpi-grid">
+            <!-- البطاقة 1: الإجمالي -->
+            <div class="kpi-card total-card" onclick="resetQuickFilters()" title="اضغط لعرض جميع الموظفين">
+                <div class="total-big-num" id="statTotal">0</div>
+                <div class="total-label">إجمالي القوى العاملة (100%)</div>
+            </div>
+
+            <!-- البطاقة 2: الكادر الوظيفي -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>توزيع الكادر الوظيفي</span>
+                    <span class="kpi-sub-hint">انقر للتصفية</span>
+                </div>
+                <div class="metric-pills-row">
+                    <div class="metric-pill" onclick="quickFilterCadre('admin')">
+                        <span class="metric-pill-title">الكادر الإداري</span>
+                        <div class="metric-pill-values">
+                            <span class="metric-count" id="cntAdmin">0</span>
+                            <span class="metric-pct pct-admin" id="pctAdmin">0%</span>
+                        </div>
+                    </div>
+                    <div class="metric-pill" onclick="quickFilterCadre('edu')">
+                        <span class="metric-pill-title">الكادر التعليمي</span>
+                        <div class="metric-pill-values">
+                            <span class="metric-count" id="cntEdu">0</span>
+                            <span class="metric-pct pct-edu" id="pctEdu">0%</span>
+                        </div>
+                    </div>
+                    <div class="metric-pill" onclick="quickFilterCadre('contract')">
+                        <span class="metric-pill-title">المتعاقدون</span>
+                        <div class="metric-pill-values">
+                            <span class="metric-count" id="cntContract">0</span>
+                            <span class="metric-pct pct-contract" id="pctContract">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stacked-bar" title="نسبة توزيع الكوادر">
+                    <div class="bar-seg" id="barAdmin" style="width: 0%; background: #0284c7;"></div>
+                    <div class="bar-seg" id="barEdu" style="width: 0%; background: #16a34a;"></div>
+                    <div class="bar-seg" id="barContract" style="width: 0%; background: #d97706;"></div>
                 </div>
             </div>
-            <div class="stat-card present" onclick="quickFilterStatus('present')">
-                <span class="stat-title">🟢 متواجد</span>
-                <div class="stat-numbers">
-                    <span class="stat-value" id="statPresent">0</span>
-                    <span class="stat-pct" id="pctPresent">0%</span>
+
+            <!-- البطاقة 3: التوزيع حسب الجنس -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span>التوزيع حسب الجنس</span>
+                    <span class="kpi-sub-hint">انقر للتصفية</span>
                 </div>
-            </div>
-            <div class="stat-card remote" onclick="quickFilterStatus('remote')">
-                <span class="stat-title">🏠 عمل عن بعد</span>
-                <div class="stat-numbers">
-                    <span class="stat-value" id="statRemote">0</span>
-                    <span class="stat-pct" id="pctRemote">0%</span>
+                <div class="metric-pills-row two-cols">
+                    <div class="metric-pill" onclick="quickFilterGender('male')">
+                        <span class="metric-pill-title">الذكور</span>
+                        <div class="metric-pill-values">
+                            <span class="metric-count" id="cntMale">0</span>
+                            <span class="metric-pct pct-male" id="pctMale">0%</span>
+                        </div>
+                    </div>
+                    <div class="metric-pill" onclick="quickFilterGender('female')">
+                        <span class="metric-pill-title">الإناث</span>
+                        <div class="metric-pill-values">
+                            <span class="metric-count" id="cntFemale">0</span>
+                            <span class="metric-pct pct-female" id="pctFemale">0%</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="stat-card leave" onclick="quickFilterStatus('leave')">
-                <span class="stat-title">🌴 مجاز</span>
-                <div class="stat-numbers">
-                    <span class="stat-value" id="statLeave">0</span>
-                    <span class="stat-pct" id="pctLeave">0%</span>
+                <div class="stacked-bar" title="نسبة الذكور إلى الإناث">
+                    <div class="bar-seg" id="barMale" style="width: 0%; background: #7c3aed;"></div>
+                    <div class="bar-seg" id="barFemale" style="width: 0%; background: #db2777;"></div>
                 </div>
             </div>
         </div>
@@ -874,18 +953,22 @@
                 <select id="subDeptFilter" onchange="renderTable()">
                     <option value="all">جميع الأقسام / الوحدات</option>
                 </select>
-                <select id="statusFilter" onchange="renderTable()">
-                    <option value="all">جميع الحالات اليومية</option>
-                    <option value="present">🟢 متواجد</option>
-                    <option value="remote">🏠 عمل عن بعد</option>
-                    <option value="leave">🌴 مجاز</option>
+                <select id="cadreFilter" onchange="renderTable()">
+                    <option value="all">جميع الكوادر الوظيفية</option>
+                    <option value="admin">الكادر الإداري</option>
+                    <option value="edu">الكادر التعليمي</option>
+                    <option value="contract">المتعاقدون</option>
+                </select>
+                <select id="genderFilter" onchange="renderTable()">
+                    <option value="all">الذكور والإناث</option>
+                    <option value="male">ذكور</option>
+                    <option value="female">إناث</option>
                 </select>
             </div>
 
             <div class="actions">
-                <button class="btn btn-bulk" id="bulkPresentBtn" onclick="markAllPresent()" style="display: none;">🟢 تعيين الكل: متواجد</button>
                 <button class="btn btn-primary" id="addBtn" onclick="openFormModal()" style="display: none;">+ إضافة موظف</button>
-                <button class="btn btn-outline" id="copySummaryBtn" onclick="copyDailySummary()">📋 نسخ ملخص اليوم</button>
+                <button class="btn btn-outline" onclick="resetAllFilters()">إعادة ضبط الفلاتر</button>
                 <button class="btn btn-success" onclick="exportToExcel()">تصدير Excel</button>
             </div>
         </div>
@@ -898,7 +981,7 @@
                         <th class="col-name" style="text-align: center;">الاسم</th>
                         <th class="col-dept" style="text-align: center;">الإدارة الرئيسية</th>
                         <th class="col-subdept" style="text-align: center;">الإدارة / القسم</th>
-                        <th class="col-status">الحالة اليومية</th>
+                        <th class="col-cadre">الكادر الوظيفي</th>
                         <th class="col-actions">إجراءات</th>
                     </tr>
                 </thead>
@@ -915,7 +998,7 @@
             <span class="dos-cursor"></span>
         </div>
         <div class="dos-prompt-ltr">
-            <span>C:\MOE\PLANNING&gt; VER 2.6 --PWA-NATIVE-READY</span>
+            <span>C:\MOE\PLANNING&gt; VER 3.0 --WORKFORCE-REGISTRY</span>
         </div>
     </footer>
 </div>
@@ -1001,7 +1084,7 @@
         <div class="print-only-header">
             <div>
                 <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
-                <div style="font-size: 0.85rem; color: var(--muted);">نظام متابعة القوى العاملة</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">قاعدة بيانات القوى العاملة</div>
             </div>
             <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
         </div>
@@ -1014,7 +1097,7 @@
         <div class="detail-grid" id="detailBody"></div>
 
         <div class="print-only-footer">
-            <span>مستخرج آلياً من نظام متابعة القوى العاملة — وكالة التخطيط</span>
+            <span>مستخرج آلياً من قاعدة بيانات القوى العاملة — وكالة التخطيط</span>
             <span>تطوير الدعم التقني في وكالة التخطيط</span>
         </div>
 
@@ -1056,6 +1139,21 @@
                     <input type="text" id="empSubDept">
                 </div>
                 <div class="form-group">
+                    <label>الكادر الوظيفي *</label>
+                    <select id="empCadre" required>
+                        <option value="الكادر الإداري">الكادر الإداري</option>
+                        <option value="الكادر التعليمي">الكادر التعليمي</option>
+                        <option value="المتعاقدون">المتعاقدون</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الجنس *</label>
+                    <select id="empGender" required>
+                        <option value="ذكر">ذكر</option>
+                        <option value="أنثى">أنثى</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label>الإيميل *</label>
                     <input type="email" id="empEmail" required dir="ltr">
                 </div>
@@ -1072,16 +1170,8 @@
                     <input type="text" id="empDob" dir="ltr">
                 </div>
                 <div class="form-group">
-                    <label>الجنس</label>
-                    <input type="text" id="empGender">
-                </div>
-                <div class="form-group">
                     <label>حالة الموظف</label>
                     <input type="text" id="empWorkStatus" placeholder="على رأس العمل">
-                </div>
-                <div class="form-group">
-                    <label>الكادر الوظيفي</label>
-                    <input type="text" id="empCadre">
                 </div>
                 <div class="form-group">
                     <label>المرتبة</label>
@@ -1124,7 +1214,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
         getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
-        onSnapshot, query, where, writeBatch, serverTimestamp
+        onSnapshot, query, where, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const SUPPORT_PHONE = "0530498832";
@@ -1147,7 +1237,6 @@
     let currentUserProfile = null;
     let unsubscribeSnapshot = null;
 
-    // تسجيل Service Worker وتفعيل التثبيت الأصلي للتطبيق داخل المتصفح (PWA)
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
@@ -1182,30 +1271,29 @@
         if (loginBtn) loginBtn.style.display = "none";
     });
 
-    // وضع التطبيق بملء الشاشة
-    window.toggleAppFullscreen = async function() {
-        try {
-            if (!document.fullscreenElement) {
-                await document.documentElement.requestFullscreen();
-            } else {
-                await document.exitFullscreen();
-            }
-        } catch (err) {
-            alert("اضغط مفتاح F11 من لوحة المفاتيح لتفعيل وضع التطبيق بملء الشاشة.");
-        }
-    };
+    // دوال توحيد تصنيف الكادر الوظيفي والجنس لقراءة البيانات الحالية بدقة
+    function normalizeCadreKey(rawCadre) {
+        const val = (rawCadre || "").trim();
+        if (val.includes("تعليم")) return "edu";
+        if (val.includes("عقد") || val.includes("متعاقد") || val.includes("بند")) return "contract";
+        if (val.includes("إدار") || val.includes("ادار")) return "admin";
+        return "other";
+    }
 
-    document.addEventListener("fullscreenchange", () => {
-        const btn = document.getElementById("fsModeBtn");
-        if (!btn) return;
-        if (document.fullscreenElement) {
-            btn.textContent = "✖ خروج من وضع التطبيق";
-            btn.classList.add("active-fs");
-        } else {
-            btn.textContent = "🖥️ وضع التطبيق";
-            btn.classList.remove("active-fs");
-        }
-    });
+    function normalizeCadreLabel(rawCadre) {
+        const key = normalizeCadreKey(rawCadre);
+        if (key === "edu") return "الكادر التعليمي";
+        if (key === "contract") return "المتعاقدون";
+        if (key === "admin") return "الكادر الإداري";
+        return rawCadre || "غير محدد";
+    }
+
+    function normalizeGenderKey(rawGender) {
+        const val = (rawGender || "").trim();
+        if (val.includes("أنث") || val.includes("انث") || val.toLowerCase() === "female" || val.toLowerCase() === "f") return "female";
+        if (val.includes("ذكر") || val.toLowerCase() === "male" || val.toLowerCase() === "m") return "male";
+        return "other";
+    }
 
     window.handleLogin = async function(e) {
         e.preventDefault();
@@ -1366,19 +1454,16 @@
     function configureUIByRole() {
         const roleMessage = document.getElementById("roleMessage");
         const addBtn = document.getElementById("addBtn");
-        const bulkPresentBtn = document.getElementById("bulkPresentBtn");
         const deptFilter = document.getElementById("deptFilter");
 
         if (currentUserProfile.role === "manager") {
             roleMessage.textContent = "الصلاحية: المدير العام (استعراض شامل وتقارير Excel)";
             addBtn.style.display = "none";
-            bulkPresentBtn.style.display = "none";
             deptFilter.disabled = false;
             deptFilter.value = "all";
         } else {
-            roleMessage.textContent = `الصلاحية: ضابط اتصال — ${currentUserProfile.dept} (تحديث الحالات وإدارة السجلات)`;
+            roleMessage.textContent = `الصلاحية: ضابط اتصال — ${currentUserProfile.dept} (تحديث البيانات الأساسية وإدارة السجلات)`;
             addBtn.style.display = "inline-flex";
-            bulkPresentBtn.style.display = "inline-flex";
             deptFilter.value = currentUserProfile.dept;
             deptFilter.disabled = true;
         }
@@ -1408,71 +1493,6 @@
             alert("تعذرت قراءة البيانات من السحابة. تأكد من نشر قواعد Firestore Rules.");
         });
     }
-
-    window.markAllPresent = async function() {
-        if (currentUserProfile.role !== "liaison") return;
-        const targetEmps = employees.filter(e => e.mainDept === currentUserProfile.dept && e.status !== "present");
-        if (targetEmps.length === 0) {
-            alert("جميع موظفي إدارتك مسجلون كـ (متواجد) بالفعل.");
-            return;
-        }
-        if (!confirm(`سيتم تحديث حالة (${targetEmps.length}) موظف إلى (🟢 متواجد) في ${currentUserProfile.dept}.\nهل تريد المتابعة؟`)) return;
-
-        const btn = document.getElementById("bulkPresentBtn");
-        btn.disabled = true;
-        btn.textContent = "جاري التحديث...";
-
-        try {
-            const batch = writeBatch(db);
-            targetEmps.forEach(emp => {
-                batch.update(doc(db, "employees", emp.docId), {
-                    status: "present",
-                    updatedAt: serverTimestamp(),
-                    updatedBy: auth.currentUser.email
-                });
-            });
-            await batch.commit();
-        } catch (err) {
-            alert("تعذر التحديث الجماعي: " + err.message);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = "🟢 تعيين الكل: متواجد";
-        }
-    };
-
-    window.copyDailySummary = async function() {
-        const deptFilter = document.getElementById("deptFilter").value;
-        const scopedList = employees.filter(emp => deptFilter === "all" || emp.mainDept === deptFilter);
-        const total = scopedList.length;
-        const present = scopedList.filter(e => e.status === "present").length;
-        const remote = scopedList.filter(e => e.status === "remote").length;
-        const leave = scopedList.filter(e => e.status === "leave").length;
-        const attendancePct = total > 0 ? Math.round(((present + remote) / total) * 100) : 0;
-
-        const scopeTitle = deptFilter === "all" ? "وكالة التخطيط (إجمالي الوكالة)" : deptFilter;
-        const todayStr = new Date().toLocaleDateString("ar-SA");
-
-        const summaryText =
-            `📊 *ملخص القوى العاملة اليومي*\n` +
-            `• الجهة: ${scopeTitle}\n` +
-            `• التاريخ: ${todayStr}\n` +
-            `--------------------------\n` +
-            `👥 الإجمالي: ${total}\n` +
-            `🟢 متواجد: ${present}\n` +
-            `🏠 عمل عن بعد: ${remote}\n` +
-            `🌴 مجاز: ${leave}\n` +
-            `📈 نسبة المباشرة الفعلية: ${attendancePct}%`;
-
-        try {
-            await navigator.clipboard.writeText(summaryText);
-            const btn = document.getElementById("copySummaryBtn");
-            const origText = btn.textContent;
-            btn.textContent = "✅ تم النسخ للحافظة";
-            setTimeout(() => { btn.textContent = origText; }, 2200);
-        } catch (err) {
-            alert(summaryText);
-        }
-    };
 
     function updateTimestamp() {
         const now = new Date();
@@ -1514,45 +1534,92 @@
         }
     }
 
-    window.quickFilterStatus = function(statusVal) {
-        document.getElementById("statusFilter").value = statusVal;
+    window.quickFilterCadre = function(cadreKey) {
+        const sel = document.getElementById("cadreFilter");
+        sel.value = (sel.value === cadreKey) ? "all" : cadreKey;
         renderTable();
     };
 
-    function updateStats(scopedList) {
+    window.quickFilterGender = function(genderKey) {
+        const sel = document.getElementById("genderFilter");
+        sel.value = (sel.value === genderKey) ? "all" : genderKey;
+        renderTable();
+    };
+
+    window.resetQuickFilters = function() {
+        document.getElementById("cadreFilter").value = "all";
+        document.getElementById("genderFilter").value = "all";
+        document.getElementById("subDeptFilter").value = "all";
+        document.getElementById("searchInput").value = "";
+        renderTable();
+    };
+
+    window.resetAllFilters = function() {
+        if (currentUserProfile && currentUserProfile.role === "manager") {
+            document.getElementById("deptFilter").value = "all";
+            populateSubDeptFilter();
+        }
+        resetQuickFilters();
+    };
+
+    function updateKPIs(scopedList) {
         const total = scopedList.length;
-        const present = scopedList.filter(e => e.status === "present").length;
-        const remote = scopedList.filter(e => e.status === "remote").length;
-        const leave = scopedList.filter(e => e.status === "leave").length;
+
+        const adminCnt = scopedList.filter(e => normalizeCadreKey(e.cadre) === "admin").length;
+        const eduCnt = scopedList.filter(e => normalizeCadreKey(e.cadre) === "edu").length;
+        const contractCnt = scopedList.filter(e => normalizeCadreKey(e.cadre) === "contract").length;
+
+        const maleCnt = scopedList.filter(e => normalizeGenderKey(e.gender) === "male").length;
+        const femaleCnt = scopedList.filter(e => normalizeGenderKey(e.gender) === "female").length;
+
+        const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) + "%" : "0%";
+        const rawPct = (n) => total > 0 ? ((n / total) * 100) : 0;
 
         document.getElementById("statTotal").textContent = total;
-        document.getElementById("statPresent").textContent = present;
-        document.getElementById("statRemote").textContent = remote;
-        document.getElementById("statLeave").textContent = leave;
 
-        document.getElementById("pctPresent").textContent = total ? ((present / total) * 100).toFixed(1) + "%" : "0%";
-        document.getElementById("pctRemote").textContent = total ? ((remote / total) * 100).toFixed(1) + "%" : "0%";
-        document.getElementById("pctLeave").textContent = total ? ((leave / total) * 100).toFixed(1) + "%" : "0%";
+        document.getElementById("cntAdmin").textContent = adminCnt;
+        document.getElementById("pctAdmin").textContent = pct(adminCnt);
+
+        document.getElementById("cntEdu").textContent = eduCnt;
+        document.getElementById("pctEdu").textContent = pct(eduCnt);
+
+        document.getElementById("cntContract").textContent = contractCnt;
+        document.getElementById("pctContract").textContent = pct(contractCnt);
+
+        document.getElementById("barAdmin").style.width = rawPct(adminCnt) + "%";
+        document.getElementById("barEdu").style.width = rawPct(eduCnt) + "%";
+        document.getElementById("barContract").style.width = rawPct(contractCnt) + "%";
+
+        document.getElementById("cntMale").textContent = maleCnt;
+        document.getElementById("pctMale").textContent = pct(maleCnt);
+
+        document.getElementById("cntFemale").textContent = femaleCnt;
+        document.getElementById("pctFemale").textContent = pct(femaleCnt);
+
+        document.getElementById("barMale").style.width = rawPct(maleCnt) + "%";
+        document.getElementById("barFemale").style.width = rawPct(femaleCnt) + "%";
     }
 
     window.renderTable = function() {
         const search = document.getElementById("searchInput").value.trim().toLowerCase();
         const deptFilter = document.getElementById("deptFilter").value;
         const subDeptFilter = document.getElementById("subDeptFilter").value;
-        const statusFilter = document.getElementById("statusFilter").value;
+        const cadreFilter = document.getElementById("cadreFilter").value;
+        const genderFilter = document.getElementById("genderFilter").value;
 
         const roleScoped = employees.filter(emp => {
             if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
             return true;
         });
 
-        updateStats(roleScoped);
+        updateKPIs(roleScoped);
 
         const filtered = roleScoped.filter(emp => {
             if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
-            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
+            if (cadreFilter !== "all" && normalizeCadreKey(emp.cadre) !== cadreFilter) return false;
+            if (genderFilter !== "all" && normalizeGenderKey(emp.gender) !== genderFilter) return false;
             if (search) {
-                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
+                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept} ${emp.jobTitle}`.toLowerCase();
                 if (!hay.includes(search)) return false;
             }
             return true;
@@ -1570,25 +1637,15 @@
             const canEdit = (currentUserProfile.role === "liaison" && emp.mainDept === currentUserProfile.dept);
             const tr = document.createElement("tr");
 
-            let statusHtml = "";
-            if (canEdit) {
-                statusHtml = `
-                    <div class="status-pills">
-                        <button class="status-btn ${emp.status === 'present' ? 'active' : ''}" title="متواجد" onclick="updateStatus('${emp.docId}', 'present')">🟢</button>
-                        <button class="status-btn ${emp.status === 'remote' ? 'active' : ''}" title="عمل عن بعد" onclick="updateStatus('${emp.docId}', 'remote')">🏠</button>
-                        <button class="status-btn ${emp.status === 'leave' ? 'active' : ''}" title="مجاز" onclick="updateStatus('${emp.docId}', 'leave')">🌴</button>
-                    </div>
-                `;
-            } else {
-                const iconMap = { present: "🟢 متواجد", remote: "🏠 عن بعد", leave: "🌴 مجاز" };
-                statusHtml = `<span class="status-view-icon">${iconMap[emp.status] || "🟢 متواجد"}</span>`;
-            }
+            const cKey = normalizeCadreKey(emp.cadre);
+            const cLabel = normalizeCadreLabel(emp.cadre);
+            const cadreHtml = `<span class="cadre-badge ${cKey}">${cLabel}</span>`;
 
             let actionsHtml = `<button class="info-btn" title="عرض وطباعة بطاقة الموظف" onclick="openDetailModal('${emp.docId}')">بطاقة</button>`;
             if (canEdit) {
                 actionsHtml += `
-                    <button class="edit-btn" title="تعديل" onclick="openFormModal('${emp.docId}')">تعديل</button>
-                    <button class="del-btn" title="حذف" onclick="deleteEmployee('${emp.docId}')">حذف</button>
+                    <button class="edit-btn" title="تعديل البيانات" onclick="openFormModal('${emp.docId}')">تعديل</button>
+                    <button class="del-btn" title="حذف السجل" onclick="deleteEmployee('${emp.docId}')">حذف</button>
                 `;
             }
 
@@ -1597,23 +1654,11 @@
                 <td class="col-name">${emp.name}</td>
                 <td class="col-dept">${emp.mainDept}</td>
                 <td class="col-subdept">${emp.subDept || "-"}</td>
-                <td class="col-status">${statusHtml}</td>
+                <td class="col-cadre">${cadreHtml}</td>
                 <td class="col-actions action-btns">${actionsHtml}</td>
             `;
             tbody.appendChild(tr);
         });
-    };
-
-    window.updateStatus = async function(docId, newStatus) {
-        try {
-            await updateDoc(doc(db, "employees", docId), {
-                status: newStatus,
-                updatedAt: serverTimestamp(),
-                updatedBy: auth.currentUser.email
-            });
-        } catch (err) {
-            alert("غير مصرح بتعديل هذا السجل أو حدث خطأ في الاتصال.");
-        }
     };
 
     window.openDetailModal = function(docId) {
@@ -1628,21 +1673,21 @@
             String(now.getMinutes()).padStart(2, '0');
         document.getElementById("printDateStamp").textContent = "تاريخ الطباعة: " + printStamp;
 
-        const statusLabels = { present: "🟢 متواجد", remote: "🏠 عمل عن بعد", leave: "🌴 مجاز" };
+        const lastUpdatedBy = emp.updatedBy ? emp.updatedBy.replace("@hr.dpia", "") : "-";
         document.getElementById("detailNameTitle").textContent = `بطاقة بيانات الموظف: ${emp.name}`;
         document.getElementById("detailBody").innerHTML = `
             <div class="detail-item"><span class="detail-label">الهوية الوطنية</span><span class="detail-val" dir="ltr">${emp.nid || "-"}</span></div>
-            <div class="detail-item"><span class="detail-label">الحالة اليومية</span><span class="detail-val">${statusLabels[emp.status] || "🟢 متواجد"}</span></div>
+            <div class="detail-item"><span class="detail-label">الكادر الوظيفي</span><span class="detail-val">${normalizeCadreLabel(emp.cadre)}</span></div>
             <div class="detail-item"><span class="detail-label">الإدارة الرئيسية</span><span class="detail-val">${emp.mainDept}</span></div>
             <div class="detail-item"><span class="detail-label">الإدارة / القسم</span><span class="detail-val">${emp.subDept || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">البريد الإلكتروني</span><span class="detail-val" dir="ltr">${emp.email || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">التحويلة / الجوال</span><span class="detail-val" dir="ltr">${emp.ext || "-"} | ${emp.phone || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">حالة الموظف</span><span class="detail-val">${emp.workStatus || "-"}</span></div>
-            <div class="detail-item"><span class="detail-label">الكادر الوظيفي</span><span class="detail-val">${emp.cadre || "-"}</span></div>
-            <div class="detail-item"><span class="detail-label">تاريخ الميلاد / الجنس</span><span class="detail-val">${emp.dob || "-"} | ${emp.gender || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">الجنس / تاريخ الميلاد</span><span class="detail-val">${emp.gender || "-"} | ${emp.dob || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">المرتبة / مسمى الوظيفة</span><span class="detail-val">${emp.rank || "-"} - ${emp.jobTitle || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">المؤهل والتخصص</span><span class="detail-val">${emp.qual || "-"} - ${emp.major || "-"}</span></div>
             <div class="detail-item"><span class="detail-label">الجامعة / المدير المباشر</span><span class="detail-val">${emp.uni || "-"} | ${emp.mgrName || "-"}</span></div>
+            <div class="detail-item"><span class="detail-label">آخر تحديث للسجل بواسطة</span><span class="detail-val" dir="ltr">${lastUpdatedBy}</span></div>
         `;
         document.getElementById("detailModal").classList.add("active");
     };
@@ -1668,13 +1713,20 @@
             document.getElementById("empNid").value = emp.nid || "";
             document.getElementById("empMainDept").value = emp.mainDept;
             document.getElementById("empSubDept").value = emp.subDept || "";
+
+            const cKey = normalizeCadreKey(emp.cadre);
+            document.getElementById("empCadre").value =
+                cKey === "edu" ? "الكادر التعليمي" :
+                cKey === "contract" ? "المتعاقدون" : "الكادر الإداري";
+
+            const gKey = normalizeGenderKey(emp.gender);
+            document.getElementById("empGender").value = (gKey === "female") ? "أنثى" : "ذكر";
+
             document.getElementById("empEmail").value = emp.email || "";
             document.getElementById("empExt").value = emp.ext || "";
             document.getElementById("empPhone").value = emp.phone || "";
             document.getElementById("empDob").value = emp.dob || "";
-            document.getElementById("empGender").value = emp.gender || "";
             document.getElementById("empWorkStatus").value = emp.workStatus || "";
-            document.getElementById("empCadre").value = emp.cadre || "";
             document.getElementById("empRank").value = emp.rank || "";
             document.getElementById("empJobTitle").value = emp.jobTitle || "";
             document.getElementById("empQual").value = emp.qual || "";
@@ -1685,6 +1737,8 @@
             document.getElementById("formModalTitle").textContent = "إضافة موظف جديد";
             document.getElementById("empDocId").value = "";
             document.getElementById("empMainDept").value = currentUserProfile.dept;
+            document.getElementById("empCadre").value = "الكادر الإداري";
+            document.getElementById("empGender").value = "ذكر";
             document.getElementById("empWorkStatus").value = "على رأس العمل";
         }
 
@@ -1708,13 +1762,13 @@
             nid: document.getElementById("empNid").value.trim(),
             mainDept: currentUserProfile.dept,
             subDept: document.getElementById("empSubDept").value.trim(),
+            cadre: document.getElementById("empCadre").value,
+            gender: document.getElementById("empGender").value,
             email: document.getElementById("empEmail").value.trim(),
             ext: document.getElementById("empExt").value.trim(),
             phone: document.getElementById("empPhone").value.trim(),
             dob: document.getElementById("empDob").value.trim(),
-            gender: document.getElementById("empGender").value.trim(),
             workStatus: document.getElementById("empWorkStatus").value.trim(),
-            cadre: document.getElementById("empCadre").value.trim(),
             rank: document.getElementById("empRank").value.trim(),
             jobTitle: document.getElementById("empJobTitle").value.trim(),
             qual: document.getElementById("empQual").value.trim(),
@@ -1731,8 +1785,7 @@
             } else {
                 await addDoc(collection(db, "employees"), {
                     ...empData,
-                    seq: 0,
-                    status: "present"
+                    seq: 0
                 });
             }
             closeFormModal();
@@ -1757,7 +1810,6 @@
     };
 
     function mapRowsForExcel(list) {
-        const statusMap = { present: "متواجد", remote: "عمل عن بعد", leave: "مجاز" };
         return list.map((emp, idx) => ({
             "م": idx + 1,
             "الهوية الوطنية": emp.nid,
@@ -1770,29 +1822,30 @@
             "تاريخ الميلاد": emp.dob,
             "الجنس": emp.gender,
             "حالة الموظف": emp.workStatus,
-            "الكادر الوظيفي": emp.cadre,
+            "الكادر الوظيفي": normalizeCadreLabel(emp.cadre),
             "المرتبة": emp.rank,
             "مسمى الوظيفة": emp.jobTitle,
             "المؤهل": emp.qual,
             "التخصص": emp.major,
             "الجامعة": emp.uni,
-            "المدير المباشر": emp.mgrName,
-            "الحالة اليومية": statusMap[emp.status] || "متواجد"
+            "المدير المباشر": emp.mgrName
         }));
     }
 
     window.exportToExcel = function() {
         const deptFilter = document.getElementById("deptFilter").value;
         const subDeptFilter = document.getElementById("subDeptFilter").value;
-        const statusFilter = document.getElementById("statusFilter").value;
+        const cadreFilter = document.getElementById("cadreFilter").value;
+        const genderFilter = document.getElementById("genderFilter").value;
         const search = document.getElementById("searchInput").value.trim().toLowerCase();
 
         const dataToExport = employees.filter(emp => {
             if (deptFilter !== "all" && emp.mainDept !== deptFilter) return false;
             if (subDeptFilter !== "all" && emp.subDept !== subDeptFilter) return false;
-            if (statusFilter !== "all" && emp.status !== statusFilter) return false;
+            if (cadreFilter !== "all" && normalizeCadreKey(emp.cadre) !== cadreFilter) return false;
+            if (genderFilter !== "all" && normalizeGenderKey(emp.gender) !== genderFilter) return false;
             if (search) {
-                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept}`.toLowerCase();
+                const hay = `${emp.name} ${emp.nid} ${emp.email} ${emp.phone} ${emp.ext} ${emp.subDept} ${emp.jobTitle}`.toLowerCase();
                 if (!hay.includes(search)) return false;
             }
             return true;
@@ -1821,7 +1874,7 @@
         }
 
         const dateStr = new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(wb, `بيان_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
+        XLSX.writeFile(wb, `قاعدة_بيانات_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
     };
 
     window.openDosAboutModal = function() {
@@ -1840,7 +1893,7 @@
         const msg = document.getElementById("ticketMessage").value.trim();
         const currentUserEmail = auth.currentUser ? auth.currentUser.email : "غير محدد";
 
-        const subject = encodeURIComponent(`[نظام القوى العاملة - وكالة التخطيط] ${type}`);
+        const subject = encodeURIComponent(`[قاعدة بيانات القوى العاملة - وكالة التخطيط] ${type}`);
         const body = encodeURIComponent(
             `السلام عليكم ورحمة الله وبركاته،\n\n` +
             `• التصنيف: ${type}\n` +
