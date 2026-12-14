@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f4c5c">
-    <title>HR DPIA — نظام الموارد البشرية</title>
+    <title>HR DPIA  </title>
 
     <link rel="manifest" href="/manifest.json">
 
@@ -712,16 +712,9 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            cursor: pointer;
             padding: 3px 8px;
             border: 1px solid transparent;
-            transition: all 0.15s;
-        }
-
-        .dos-signature-ar:hover {
-            border-color: #33ff33;
-            background-color: #0a1f0a;
-            color: #33ff33;
+            user-select: none;
         }
 
         .dos-cursor {
@@ -736,52 +729,6 @@
             0%, 49% { opacity: 1; }
             50%, 100% { opacity: 0; }
         }
-
-        .dos-modal-box {
-            background-color: #000000;
-            color: #c0c0c0;
-            border: 2px solid #a8a8a8;
-            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.75);
-            width: 100%;
-            max-width: 540px;
-            font-family: 'Consolas', 'Courier New', monospace;
-        }
-
-        .dos-title-bar {
-            background-color: #000080;
-            color: #ffffff;
-            padding: 0.35rem 0.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 700;
-            font-size: 0.85rem;
-            direction: ltr;
-        }
-
-        .dos-close-btn {
-            background: #c0c0c0;
-            color: #000000;
-            border: 1px solid #ffffff;
-            font-family: 'Consolas', monospace;
-            font-weight: 800;
-            padding: 2px 8px;
-            cursor: pointer;
-        }
-
-        .dos-close-btn:hover {
-            background: #ffffff;
-        }
-
-        .dos-screen-body {
-            padding: 1.1rem;
-            font-size: 0.88rem;
-            line-height: 1.65;
-        }
-
-        .dos-line-green { color: #33ff33; direction: ltr; font-family: 'Consolas', monospace; }
-        .dos-line-amber { color: #ffb000; }
-        .dos-line-white { color: #ffffff; }
 
         @media print {
             body * { visibility: hidden; }
@@ -816,7 +763,7 @@
     <div class="login-card">
         <div class="login-badge">وكالة التخطيط</div>
         <h2>تسجيل الدخول للنظام</h2>
-        <p>نظام القوى العاملة وتحديث السجلات</p>
+        <p>نظام تحديث السجلات</p>
         <div id="loginError" class="login-error"></div>
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="login-group">
@@ -842,7 +789,7 @@
         <div class="brand">
             <div class="brand-badge">وكالة التخطيط</div>
             <div>
-                <h1 style="font-size: 1.15rem;">نظام القوى العاملة في وكالة التخطيط</h1>
+                <h1 style="font-size: 1.15rem;">نظام الموارد البشرية وكالة التخطيط</h1>
             </div>
         </div>
 
@@ -872,7 +819,7 @@
             <!-- البطاقة 1: الإجمالي -->
             <div class="kpi-card total-card" onclick="resetQuickFilters()" title="اضغط لعرض جميع الموظفين">
                 <div class="total-big-num" id="statTotal">0</div>
-                <div class="total-label">إجمالي القوى العاملة (100%)</div>
+                <div class="total-label">إجمالي العدد (100%)</div>
             </div>
 
             <!-- البطاقة 2: الكادر الوظيفي -->
@@ -993,7 +940,7 @@
     </div>
 
     <footer class="dos-footer">
-        <div class="dos-signature-ar" onclick="openDosAboutModal()" title="انقر للتواصل أو رفع ملحوظة / بلاغ">
+        <div class="dos-signature-ar">
             <span>[ تطوير الدعم التقني في وكالة التخطيط ]</span>
             <span class="dos-cursor"></span>
         </div>
@@ -1044,53 +991,12 @@
     </div>
 </div>
 
-<div class="modal" id="dosAboutModal">
-    <div class="dos-modal-box">
-        <div class="dos-title-bar">
-            <span>C:\MOE\PLANNING\SUPPORT.EXE</span>
-            <button class="dos-close-btn" onclick="closeDosAboutModal()">X</button>
-        </div>
-        <div class="dos-screen-body">
-            <div class="dos-line-green">Microsoft(R) MS-DOS(R) Planning Agency Support Shell</div>
-            <div class="dos-line-green">====================================================</div>
-            <div class="dos-line-white" style="font-size: 0.98rem; font-weight: 700; margin-top: 6px;">
-                &gt; تطوير الدعم التقني في وكالة التخطيط
-            </div>
-            <div class="dos-line-amber" style="font-size: 0.84rem; margin-bottom: 10px;">
-                &gt; للتواصل المباشر أو تزويدنا بالملحوظات التقنية ومقترحات التطوير:
-            </div>
-
-
-
-            <form onsubmit="sendSupportTicket(event)" style="border-top: 1px solid #444; padding-top: 10px;">
-                <div style="margin-bottom: 8px;">
-                    <label style="display:block; color:#33ff33; font-size:0.82rem; margin-bottom:3px;">&gt; تصنيف الملحوظة / البلاغ:</label>
-                    <select id="ticketType" style="width:100%; background:#111; color:#fff; border:1px solid #33ff33; padding:5px; font-family:'Tajawal', sans-serif;">
-                        <option value="ملحوظة أو مقترح تطوير للنظام">ملحوظة أو مقترح تطوير للنظام</option>
-                        <option value="مشكلة تقنية أو طلب صلاحية">مشكلة تقنية أو طلب صلاحية</option>
-                    </select>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <label style="display:block; color:#33ff33; font-size:0.82rem; margin-bottom:3px;">&gt; نص الملحوظة أو البلاغ:</label>
-                    <textarea id="ticketMessage" rows="3" required placeholder="اكتب تفاصيل الملحوظة التقنية هنا..." style="width:100%; background:#111; color:#fff; border:1px solid #33ff33; padding:6px; font-family:'Tajawal', sans-serif; resize:vertical;"></textarea>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                    <button type="submit" class="dos-close-btn" style="background:#33ff33; color:#000; padding: 5px 14px; font-family:'Tajawal', sans-serif;">
-                        [ إرسال عبر Outlook ]
-                    </button>
-                    <button type="button" class="dos-close-btn" style="padding: 5px 12px;" onclick="closeDosAboutModal()">[ إغلاق ]</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <div class="modal" id="detailModal">
     <div class="modal-content">
         <div class="print-only-header">
             <div>
                 <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">وزارة التعليم — وكالة التخطيط</div>
-                <div style="font-size: 0.85rem; color: var(--muted);">نظام القوى العاملة</div>
+                <div style="font-size: 0.85rem; color: var(--muted);">HRة</div>
             </div>
             <div style="text-align: left; font-size: 0.82rem; color: var(--muted);" id="printDateStamp"></div>
         </div>
@@ -1102,10 +1008,7 @@
 
         <div class="detail-grid" id="detailBody"></div>
 
-        <div class="print-only-footer">
-            <span>مستخرج آلياً من نظام القوى العاملة — وكالة التخطيط</span>
-            <span>تطوير الدعم التقني في وكالة التخطيط</span>
-        </div>
+
 
         <div class="modal-footer no-print">
             <button type="button" class="btn btn-success" onclick="printEmployeeCard()">🖨️ طباعة / حفظ PDF</button>
@@ -1222,9 +1125,6 @@
         getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
         onSnapshot, query, where, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const SUPPORT_PHONE = "0530498832";
-    const SUPPORT_EMAIL = "minzi8194@moe.gov.sa";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDp_u4YnJ0tH4m4qiRdsbDsEWXo9bp3u70",
@@ -1912,7 +1812,7 @@
         const wb = XLSX.utils.book_new();
         const mainWs = XLSX.utils.json_to_sheet(mapRowsForExcel(dataToExport));
         mainWs["!dir"] = "rtl";
-        XLSX.utils.book_append_sheet(wb, mainWs, "القوى العاملة");
+        XLSX.utils.book_append_sheet(wb, mainWs, "HR");
 
         if (currentUserProfile.role === "manager" && deptFilter === "all") {
             const depts = [
@@ -1932,38 +1832,7 @@
         }
 
         const dateStr = new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(wb, `بيان_القوى_العاملة_وكالة_التخطيط_${dateStr}.xlsx`);
-    };
-
-    window.openDosAboutModal = function() {
-        document.getElementById("supPhoneDisplay").textContent = SUPPORT_PHONE;
-        document.getElementById("supEmailDisplay").textContent = SUPPORT_EMAIL;
-        document.getElementById("dosAboutModal").classList.add("active");
-    };
-
-    window.closeDosAboutModal = function() {
-        document.getElementById("dosAboutModal").classList.remove("active");
-    };
-
-    window.sendSupportTicket = function(e) {
-        e.preventDefault();
-        const type = document.getElementById("ticketType").value;
-        const msg = document.getElementById("ticketMessage").value.trim();
-        const currentUserEmail = auth.currentUser ? auth.currentUser.email : "غير محدد";
-
-        const subject = encodeURIComponent(`[نظام القوى العاملة - وكالة التخطيط] ${type}`);
-        const body = encodeURIComponent(
-            `السلام عليكم ورحمة الله وبركاته،\n\n` +
-            `• التصنيف: ${type}\n` +
-            `• الحساب المرسل: ${currentUserEmail}\n` +
-            `• التفاصيل:\n${msg}\n\n` +
-            `-----------------------------------------\n` +
-            `الدعم التقني في وكالة التخطيط | ${SUPPORT_PHONE} | ${SUPPORT_EMAIL}`
-        );
-
-        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-        document.getElementById("ticketMessage").value = "";
-        closeDosAboutModal();
+        XLSX.writeFile(wb, `بيان_منسوبي_وكالة_التخطيط_${dateStr}.xlsx`);
     };
 </script>
 </body>
